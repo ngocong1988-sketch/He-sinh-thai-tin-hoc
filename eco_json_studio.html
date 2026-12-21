@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eco-JSON v1.0 Studio — Trình soạn thảo & Kiểm thử hệ sinh thái</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #eef2f7;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d5d57;
+      --primary-soft: #ccfbf1;
+      --primary-text: #115e59;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --radius: 10px;
+      --radius-sm: 7px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --surface-2: #162238;
+      --surface-3: #1e2d47;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --border: #334155;
+      --border-soft: #243247;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --primary-text: #5eead4;
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: var(--shadow);
+      padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 240px;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.3px;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 15.5px;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-3); }
+    .btn:active { transform: translateY(1px); }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-blue {
+      background: var(--blue-soft);
+      border-color: transparent;
+      color: var(--blue);
+    }
+    .btn-blue:hover { filter: brightness(0.95); }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+    .btn-danger:hover { filter: brightness(0.95); }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .btn-icon { padding: 6px 8px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); }
+    .badge-err { background: var(--danger-soft); color: var(--danger); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-teal { background: var(--primary-soft); color: var(--primary-text); }
+    .badge-muted { background: var(--surface-3); color: var(--text-muted); }
+
+    /* Main Container */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 16px 40px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 13.5px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--surface-3); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      border-color: rgba(15, 118, 110, 0.25);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin: 2px 0 0;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    @media (max-width: 960px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .field input[type="text"],
+    .field input[type="number"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+    .field input[readonly] {
+      opacity: 0.75;
+      font-family: var(--mono);
+      cursor: not-allowed;
+    }
+    .field textarea { resize: vertical; min-height: 68px; }
+    .hint { font-size: 11.5px; color: var(--text-soft); }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+    }
+    .check-label input { accent-color: var(--primary); }
+
+    /* List items (YCCD / CLIL / Rubric) */
+    .sub-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    /* Questions Tab Split View */
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+    }
+    .summary-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .split-layout {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .split-layout { grid-template-columns: 1fr; }
+    }
+    .q-list-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 205px);
+      overflow-y: auto;
+    }
+    @media (max-width: 1024px) {
+      .q-list-panel { max-height: 360px; }
+    }
+    .q-item {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .q-item:hover { border-color: var(--primary); }
+    .q-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .q-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .q-item-prompt {
+      font-size: 12.5px;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .q-item-meta {
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .editor-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .editor-empty {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--text-soft);
+    }
+
+    /* Option / Statement cards */
+    .opt-card {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt-card.is-correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+    .opt-key-pill {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 12.5px;
+      background: var(--surface-3);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .opt-card.is-correct .opt-key-pill {
+      background: var(--success);
+      color: #fff;
+    }
+
+    /* Media Thumbnails */
+    .media-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .media-card {
+      width: 170px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      background: var(--surface-2);
+    }
+    .media-card img {
+      width: 100%;
+      height: 92px;
+      object-fit: contain;
+      background: var(--surface);
+      border-radius: 4px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    /* Validator styles */
+    .val-item {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 6px;
+      font-size: 13px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .val-err { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(185, 28, 28, 0.25); }
+    .val-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(180, 83, 9, 0.25); }
+    .val-ok { background: var(--success-soft); color: var(--success); border: 1px solid rgba(21, 128, 61, 0.25); }
+
+    .part-preview {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+    .part-preview h4 {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .preview-q {
+      padding: 8px 0;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+    }
+    .rubric-line {
+      padding: 3px 0 3px 12px;
+      border-left: 3px solid var(--primary);
+      margin: 4px 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--surface-3); font-weight: 700; color: var(--text-muted); }
+
+    /* Raw JSON */
+    .code-area {
+      width: 100%;
+      min-height: 460px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+      tab-size: 2;
+    }
+    .mono { font-family: var(--mono); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Drop overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 118, 110, 0.88);
+      color: #fff;
+      z-index: 100;
+      display: none;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+      padding: 20px;
+      border: 6px dashed #fff;
+      pointer-events: none;
+    }
+    .drop-overlay.show { display: grid; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 110;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      max-width: 380px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { background: #991b1b; }
+    .toast.ok { background: #0f766e; }
+
+    .divider {
+      height: 1px;
+      background: var(--border-soft);
+      margin: 14px 0;
+    }
+    .sec-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-text);
+      margin: 12px 0 8px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="dropOverlay" class="drop-overlay">Thả tệp .json vào đây để mở trong Eco-JSON Studio</div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">ECO</div>
+        <div>
+          <div class="brand-title">Eco-JSON v1.0 Studio</div>
+          <div class="brand-sub">
+            <span id="statusBadge" class="badge badge-ok">Đang kiểm tra...</span>
+            <span id="saveStatus">Chưa lưu</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn" id="btnNew" title="Tạo gói Eco-JSON trống mới">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg>
+          Tạo mới
+        </button>
+        <button class="btn" id="btnLoadSample" title="Nạp lại gói mẫu Tin học 9">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Mẫu Tin 9
+        </button>
+        <button class="btn" id="btnImport" title="Nhập tệp .json từ máy tính">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Nhập .json
+        </button>
+        <input type="file" id="fileInput" accept=".json,application/json" class="hidden" />
+        <button class="btn btn-primary" id="btnExportFull" title="Xuất tệp Eco-JSON v1.0 đầy đủ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Xuất Eco-JSON
+        </button>
+        <button class="btn btn-blue" id="btnExportStudent" title="Lọc và xuất gói nhẹ gửi học sinh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Xuất gói học sinh
+        </button>
+        <button class="btn btn-icon" id="btnTheme" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="questions" role="tab">1. Câu hỏi (4 dạng CV 7991)</button>
+      <button class="tab-btn" data-tab="meta" role="tab">2. Thông tin bài học & YCCĐ</button>
+      <button class="tab-btn" data-tab="validator" role="tab">3. Kiểm thử EcoAdapter</button>
+      <button class="tab-btn" data-tab="raw" role="tab">4. Mã nguồn JSON</button>
+    </nav>
+
+    <!-- TAB 1: QUESTIONS -->
+    <section id="tab-questions" class="tab-panel active">
+      <div class="summary-strip">
+        <div class="summary-stats" id="qSummaryBar"></div>
+        <div class="inline-row">
+          <button class="btn btn-sm btn-primary" id="btnAddMcq">+ Phần I (MCQ)</button>
+          <button class="btn btn-sm btn-blue" id="btnAddTf4">+ Phần II (Đúng/Sai 4 ý)</button>
+          <button class="btn btn-sm" id="btnAddShort">+ Phần III (Trả lời ngắn)</button>
+          <button class="btn btn-sm" id="btnAddEssay">+ Phần IV (Tự luận)</button>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <aside class="q-list-panel">
+          <div class="grid grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label for="qFilterType">Lọc dạng câu</label>
+              <select id="qFilterType">
+                <option value="all">Tất cả dạng</option>
+                <option value="mcq">Phần I: Nhiều lựa chọn</option>
+                <option value="true_false_group">Phần II: Đúng/Sai 4 ý</option>
+                <option value="short_answer">Phần III: Trả lời ngắn</option>
+                <option value="essay">Phần IV: Tự luận</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="qFilterLevel">Mức độ</label>
+              <select id="qFilterLevel">
+                <option value="all">Tất cả mức</option>
+                <option value="nhan_biet">Nhận biết</option>
+                <option value="thong_hieu">Thông hiểu</option>
+                <option value="van_dung">Vận dụng</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <input type="text" id="qSearch" placeholder="Tìm theo ID, nội dung câu hỏi, tag, mã YCCĐ..." />
+          </div>
+          <div id="questionList"></div>
+        </aside>
+
+        <div class="editor-panel">
+          <div id="editorEmpty" class="editor-empty">
+            Chưa chọn câu hỏi nào. Hãy chọn một câu ở danh sách bên trái hoặc bấm nút thêm mới phía trên.
+          </div>
+
+          <div id="editorPanel" class="hidden">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" id="editorTitle">Chỉnh sửa câu hỏi</h3>
+                <p class="card-desc" id="editorSubtitle">Các thay đổi tự động cập nhật và lưu cục bộ.</p>
+              </div>
+              <div class="inline-row">
+                <button class="btn btn-sm" id="btnMoveUpQ" title="Chuyển lên">↑</button>
+                <button class="btn btn-sm" id="btnMoveDownQ" title="Chuyển xuống">↓</button>
+                <button class="btn btn-sm" id="btnDuplicateQ">Nhân bản</button>
+                <button class="btn btn-sm btn-primary" id="btnSaveQ">Lưu & Kiểm tra</button>
+                <button class="btn btn-sm btn-danger" id="btnDeleteQ">Xóa</button>
+              </div>
+            </div>
+
+            <div class="grid grid-4">
+              <div class="field">
+                <label for="ed_id">Mã câu (id)</label>
+                <input type="text" id="ed_id" class="mono" placeholder="VD: Q001" />
+              </div>
+              <div class="field">
+                <label for="ed_yccd_ma">Mã YCCĐ (yccd_ma)</label>
+                <select id="ed_yccd_ma"></select>
+              </div>
+              <div class="field">
+                <label for="ed_level">Mức độ nhận thức</label>
+                <select id="ed_level">
+                  <option value="nhan_biet">Nhận biết</option>
+                  <option value="thong_hieu">Thông hiểu</option>
+                  <option value="van_dung">Vận dụng</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ed_points">Điểm (7991)</label>
+                <input type="number" id="ed_points" step="0.05" min="0" />
+              </div>
+            </div>
+
+            <div class="grid grid-4" style="margin-top:10px;">
+              <div class="field">
+                <label for="ed_xp">Điểm thưởng XP (Game)</label>
+                <input type="number" id="ed_xp" step="5" min="0" />
+              </div>
+              <div class="field">
+                <label for="ed_time_limit_sec">Thời gian (giây)</label>
+                <input type="number" id="ed_time_limit_sec" step="5" min="5" />
+              </div>
+              <div class="field" style="grid-column: span 2;">
+                <label for="ed_tags">Thẻ phân loại (cách nhau bằng dấu phẩy)</label>
+                <input type="text" id="ed_tags" placeholder="VD: 15p, gk1, de_chinh" />
+              </div>
+            </div>
+
+            <div class="inline-row" style="margin-top:10px;">
+              <label class="check-label"><input type="checkbox" id="ed_shuffle" /> Cho phép trộn câu / phương án</label>
+              <label class="check-label"><input type="checkbox" id="ed_quick_game" /> Cho phép đưa vào Đấu Trường / gói học sinh</label>
+            </div>
+
+            <div class="sec-label">Gắn vào hoạt động EduCLIL 5512 (lesson_bridge)</div>
+            <div class="inline-row">
+              <label class="check-label"><input type="checkbox" id="ed_br_kd" /> Khởi động</label>
+              <label class="check-label"><input type="checkbox" id="ed_br_ht" /> Hình thành KT</label>
+              <label class="check-label"><input type="checkbox" id="ed_br_lt" /> Luyện tập</label>
+              <label class="check-label"><input type="checkbox" id="ed_br_vd" /> Vận dụng</label>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="grid grid-2">
+              <div class="field">
+                <label for="ed_prompt">Nội dung câu hỏi (Tiếng Việt — hỗ trợ công thức $LaTeX$)</label>
+                <textarea id="ed_prompt" style="min-height:84px;"></textarea>
+              </div>
+              <div class="field">
+                <label for="ed_prompt_en">Nội dung song ngữ (Tiếng Anh — tùy chọn cho EduCLIL)</label>
+                <textarea id="ed_prompt_en" style="min-height:84px;" placeholder="Optional English version..."></textarea>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:10px;">
+              <label for="ed_explanation">Giải thích / Gợi ý ngắn</label>
+              <textarea id="ed_explanation" style="min-height:54px;" placeholder="Giải thích đáp án đúng cho học sinh xem lại..."></textarea>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Type Specific Editor -->
+            <div id="ed_type_specific"></div>
+
+            <div class="divider"></div>
+
+            <!-- Media Base64 -->
+            <div class="inline-row" style="justify-content:space-between;">
+              <div>
+                <div class="sec-label" style="margin:0;">Hình ảnh đính kèm nội tuyến (Base64 Offline)</div>
+                <span class="hint">Ảnh được nhúng thẳng vào tệp .json — nên nén nhỏ dưới 200 KB để lưu nhanh.</span>
+              </div>
+              <button class="btn btn-sm" id="ed_btn_add_media">+ Thêm ảnh (PNG/JPG/WebP)</button>
+              <input type="file" id="ed_media_input" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" />
+            </div>
+            <div id="ed_media_list" class="media-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: META & YCCD -->
+    <section id="tab-meta" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Thông tin gói dữ liệu & Bài học (meta)</h3>
+            <p class="card-desc">Dùng chung giữa EduCLIL 5512, Đấu Trường Tri Thức Số và ứng dụng tạo đề Công văn 7991.</p>
+          </div>
+          <button class="btn btn-sm btn-blue" id="btnSyncBaiHoc">Áp mã bài học cho tất cả câu hỏi</button>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="field">
+            <label for="meta_schema_version">Phiên bản chuẩn</label>
+            <input type="text" id="meta_schema_version" readonly value="eco-json/1.0" />
+          </div>
+          <div class="field">
+            <label for="meta_package_id">Mã gói (package_id)</label>
+            <input type="text" id="meta_package_id" class="mono" />
+          </div>
+          <div class="field">
+            <label for="meta_source_app">Ứng dụng nguồn</label>
+            <select id="meta_source_app">
+              <option value="tao_de_7991">tao_de_7991</option>
+              <option value="educlil_5512">educlil_5512</option>
+              <option value="dau_truong_tri_thuc_so">dau_truong_tri_thuc_so</option>
+              <option value="eco_json_studio">eco_json_studio</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="meta_thoi_luong_phut">Thời lượng tiết (phút)</label>
+            <input type="number" id="meta_thoi_luong_phut" min="5" step="5" />
+          </div>
+        </div>
+
+        <div class="grid grid-4" style="margin-top:10px;">
+          <div class="field">
+            <label for="meta_mon">Môn học</label>
+            <input type="text" id="meta_mon" />
+          </div>
+          <div class="field">
+            <label for="meta_khoi">Khối lớp</label>
+            <select id="meta_khoi">
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="meta_hoc_ky">Học kỳ</label>
+            <select id="meta_hoc_ky">
+              <option value="1">Học kỳ 1</option>
+              <option value="2">Học kỳ 2</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="meta_bai_hoc_id">Mã bài học (bai_hoc_id)</label>
+            <input type="text" id="meta_bai_hoc_id" class="mono" placeholder="VD: TIN9_B02_THONGTIN" />
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:10px;">
+          <div class="field">
+            <label for="meta_bo_sach">Bộ sách giáo khoa</label>
+            <input type="text" id="meta_bo_sach" />
+          </div>
+          <div class="field">
+            <label for="meta_chu_de">Chủ đề</label>
+            <input type="text" id="meta_chu_de" />
+          </div>
+          <div class="field">
+            <label for="meta_ten_bai">Tên bài học (Tiếng Việt)</label>
+            <input type="text" id="meta_ten_bai" />
+          </div>
+          <div class="field">
+            <label for="meta_ten_bai_en">Tên bài học (Tiếng Anh — EduCLIL)</label>
+            <input type="text" id="meta_ten_bai_en" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Yêu cầu cần đạt (meta.yccd)</h3>
+              <p class="card-desc">Khóa liên kết để thống kê tỷ lệ làm đúng theo mục tiêu.</p>
+            </div>
+            <button class="btn btn-sm btn-primary" id="btnAddYccd">+ Thêm YCCĐ</button>
+          </div>
+          <div id="yccdList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Từ khóa song ngữ (meta.clil_terms)</h3>
+              <p class="card-desc">Dùng cho EduCLIL 5512 & thẻ gợi ý trong trò chơi.</p>
+            </div>
+            <button class="btn btn-sm btn-blue" id="btnAddClil">+ Thêm từ khóa</button>
+          </div>
+          <div id="clilList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Cấu hình đề kiểm tra Công văn 7991 (exam_config)</h3>
+            <p class="card-desc">Thông tin tiêu đề trường, mã đề chính / dự phòng và hướng dẫn chấm từng dòng.</p>
+          </div>
+        </div>
+        <div class="grid grid-4">
+          <div class="field">
+            <label for="cfg_school_name">Tên trường</label>
+            <input type="text" id="cfg_school_name" />
+          </div>
+          <div class="field">
+            <label for="cfg_tieu_de_de">Tiêu đề đề kiểm tra</label>
+            <input type="text" id="cfg_tieu_de_de" />
+          </div>
+          <div class="field">
+            <label for="cfg_ma_de">Mã đề chính / dự phòng</label>
+            <div class="inline-row" style="flex-wrap:nowrap;">
+              <input type="text" id="cfg_ma_de" class="mono" placeholder="MAIN" />
+              <input type="text" id="cfg_backup_pair_id" class="mono" placeholder="BACKUP" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="cfg_thoi_gian">Thời gian làm bài (phút)</label>
+            <input type="number" id="cfg_thoi_gian" min="5" step="5" />
+          </div>
+        </div>
+        <div class="grid grid-4" style="margin-top:10px;">
+          <div class="field">
+            <label for="cfg_pts_p1">Điểm mặc định Phần I (MCQ)</label>
+            <input type="number" id="cfg_pts_p1" step="0.05" min="0" />
+          </div>
+          <div class="field">
+            <label for="cfg_pts_p2">Điểm mặc định Phần II (Đúng/Sai)</label>
+            <input type="number" id="cfg_pts_p2" step="0.05" min="0" />
+          </div>
+          <div class="field">
+            <label for="cfg_pts_p3">Điểm mặc định Phần III (Ngắn)</label>
+            <input type="number" id="cfg_pts_p3" step="0.05" min="0" />
+          </div>
+          <div class="field">
+            <label for="cfg_pts_p4">Điểm mặc định Phần IV (Tự luận)</label>
+            <input type="number" id="cfg_pts_p4" step="0.05" min="0" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="cfg_guidelines">Hướng dẫn chấm tổng quát (mỗi dòng là 1 ý độc lập; tự động ẩn khi xuất gói học sinh)</label>
+          <textarea id="cfg_guidelines" style="min-height:76px;"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VALIDATOR -->
+    <section id="tab-validator" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Báo cáo kiểm thử tự động bằng EcoAdapter</h3>
+            <p class="card-desc">Kiểm tra cấu trúc dữ liệu, tính nhất quán giữa 4 phần CV 7991, Đấu Trường Tri Thức Số và gói học sinh.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnRunValidate">Chạy kiểm thử lại</button>
+        </div>
+        <div id="valSummary" class="inline-row" style="margin-bottom:10px;"></div>
+        <div id="valErrors"></div>
+        <div id="valWarnings"></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Xem thử splitFor7991()</h3>
+              <p class="card-desc">Cách ứng dụng tạo đề Công văn 7991 đọc và tách 4 phần.</p>
+            </div>
+          </div>
+          <div id="valSplitPreview"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Xem thử forArenaGame()</h3>
+              <p class="card-desc">Danh sách câu chấm tự động nạp vào Đấu Trường Tri Thức Số.</p>
+            </div>
+          </div>
+          <div id="valArenaPreview"></div>
+
+          <div class="divider"></div>
+          <h4 style="margin:0 0 8px; font-size:14px;">Kiểm tra an toàn toStudentPackage()</h4>
+          <div id="valStudentCheck"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Nhật ký kết quả học tập (results_log)</h3>
+            <p class="card-desc">Mô phỏng dữ liệu đẩy ngược từ Đấu Trường Tri Thức Số / HocSinhTestManager về kho chung.</p>
+          </div>
+          <div class="inline-row">
+            <button class="btn btn-sm btn-blue" id="btnSimulateLog">+ Giả lập 1 lượt kiểm tra</button>
+            <button class="btn btn-sm btn-danger" id="btnClearLogs">Xóa toàn bộ log</button>
+          </div>
+        </div>
+        <div id="valLogTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RAW JSON -->
+    <section id="tab-raw" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="inline-row">
+            <button class="btn btn-sm btn-primary" id="rawModeFull">Eco-JSON đầy đủ (Giáo viên)</button>
+            <button class="btn btn-sm" id="rawModeStudent">Xem trước gói học sinh</button>
+          </div>
+          <div class="inline-row">
+            <button class="btn btn-sm" id="btnFormatRaw">Định dạng lại</button>
+            <button class="btn btn-sm btn-blue" id="btnApplyRaw">Áp dụng JSON vào trình soạn thảo</button>
+            <button class="btn btn-sm" id="btnCopyRaw">Sao chép</button>
+            <button class="btn btn-sm btn-primary" id="btnRawDownloadFull">Tải .eco.json</button>
+            <button class="btn btn-sm btn-blue" id="btnRawDownloadStudent">Tải .student.json</button>
+          </div>
+        </div>
+        <div id="rawError" class="hidden val-item val-err" style="margin-bottom:8px;"></div>
+        <textarea id="rawTextarea" class="code-area" spellcheck="false"></textarea>
+        <p class="hint" style="margin-top:8px;">
+          Khóa bộ nhớ dùng chung trên cùng tên miền GitHub Pages: <span class="mono">localStorage.getItem("eco_json_active_package_v1")</span> —
+          các tệp HTML đặt cùng kho (Web App Hub, EduCLIL 5512, Đấu Trường Tri Thức Số, tạo đề 7991) có thể đọc trực tiếp gói đang mở tại đây mà không cần tải lại file.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Student Export Modal -->
+  <div id="studentModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="studentModalTitle" style="margin:0; font-size:15.5px;">Xuất gói nhẹ gửi học sinh (.student.json)</h3>
+        <button class="btn btn-sm" id="btnCloseStudentModal">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint" style="margin-top:0;">
+          Luôn tự động gỡ bỏ: <span class="mono">results_log</span>, <span class="mono">legacy_extras</span>,
+          <span class="mono">exam_config.huong_dan_cham_tong_quat</span>, <span class="mono">rubric_steps</span> và <span class="mono">sample_answer</span>.
+        </p>
+        <div class="inline-row" style="margin-bottom:10px;">
+          <label class="check-label">
+            <input type="checkbox" id="optIncludeEssayPrompt" />
+            Giữ đề bài tự luận (đã bỏ barem & bài mẫu)
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="optStripAnswers" />
+            Ẩn luôn đáp án (dùng khi giáo viên thu bài tự chấm)
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="optStripExplanation" checked />
+            Ẩn giải thích trước khi nộp bài
+          </label>
+        </div>
+        <div id="studentModalStats" class="inline-row" style="margin-bottom:10px;"></div>
+        <textarea id="studentModalPreview" class="code-area" style="min-height:280px;" readonly></textarea>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="btnCopyStudentModal">Sao chép JSON học sinh</button>
+        <button class="btn btn-primary" id="btnConfirmDownloadStudent">Tải tệp .student.json</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "eco_json_active_package_v1";
+      const THEME_KEY = "eco_json_studio_theme_v1";
+
+      const TYPE_META = {
+        mcq: { label: "Phần I • MCQ", phan: 1, badge: "badge-teal" },
+        true_false_group: { label: "Phần II • Đúng/Sai 4 ý", phan: 2, badge: "badge-blue" },
+        short_answer: { label: "Phần III • Trả lời ngắn", phan: 3, badge: "badge-purple" },
+        essay: { label: "Phần IV • Tự luận", phan: 4, badge: "badge-muted" }
+      };
+
+      const LEVEL_LABELS = {
+        nhan_biet: "Nhận biết",
+        thong_hieu: "Thông hiểu",
+        van_dung: "Vận dụng"
+      };
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function nowIsoLocal() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        const offsetMin = -d.getTimezoneOffset();
+        const sign = offsetMin >= 0 ? "+" : "-";
+        const abs = Math.abs(offsetMin);
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+      }
+
+      function safeFilename(str, fallback) {
+        const clean = String(str || fallback || "eco_package")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9_-]+/g, "_")
+          .replace(/^_+|_+$/g, "");
+        return clean || fallback || "eco_package";
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+      }
+
+      function createSamplePackage() {
+        return {
+          schema_version: "eco-json/1.0",
+          package_id: "ECO_TIN9_B02_20261221",
+          source_app: "tao_de_7991",
+          created_at: nowIsoLocal(),
+          updated_at: nowIsoLocal(),
+          meta: {
+            mon: "Tin học",
+            khoi: 9,
+            bo_sach: "Kết nối tri thức với cuộc sống",
+            hoc_ky: 1,
+            chu_de: "Chủ đề 2: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+            bai_hoc_id: "TIN9_B02_THONGTIN",
+            ten_bai: "Thông tin trong giải quyết vấn đề",
+            ten_bai_en: "Information in Problem Solving",
+            thoi_luong_phut: 45,
+            yccd: [
+              {
+                ma: "YCCD_TIN9_B02_1",
+                mo_ta: "Giải thích được sự cần thiết phải quan tâm đến chất lượng thông tin khi tìm kiếm, tiếp nhận và trao đổi thông tin.",
+                mo_ta_en: "Explain why information quality matters when searching, receiving, and exchanging information.",
+                muc_do_chinh: "thong_hieu"
+              },
+              {
+                ma: "YCCD_TIN9_B02_2",
+                mo_ta: "Giải thích được tính mới, tính chính xác, tính đầy đủ, tính sử dụng được của thông tin.",
+                mo_ta_en: "Explain timeliness, accuracy, completeness, and usability of information.",
+                muc_do_chinh: "van_dung"
+              }
+            ],
+            clil_terms: [
+              { term_vi: "Tính chính xác", term_en: "Accuracy", definition_vi: "Thông tin phản ánh đúng thực tế, có nguồn tin cậy." },
+              { term_vi: "Tính mới", term_en: "Timeliness", definition_vi: "Thông tin được cập nhật kịp thời tại thời điểm cần dùng." },
+              { term_vi: "Tính đầy đủ", term_en: "Completeness", definition_vi: "Thông tin đủ các khía cạnh cần thiết để ra quyết định." },
+              { term_vi: "Tính sử dụng được", term_en: "Usability", definition_vi: "Thông tin phù hợp với mục tiêu và hoàn cảnh giải quyết vấn đề." }
+            ]
+          },
+          exam_config: {
+            school_name: "Trường THCS Kiên Lương",
+            tieu_de_de: "Kiểm tra định kỳ Tin học 9",
+            ma_de: "MAIN",
+            backup_pair_id: "BACKUP",
+            thoi_gian_lam_bai_phut: 45,
+            cau_truc_phan: {
+              phan_1_mcq: { label: "Phần I. Câu trắc nghiệm nhiều phương án lựa chọn", diem_mac_dinh_moi_cau: 0.25 },
+              phan_2_tf4: { label: "Phần II. Câu trắc nghiệm đúng sai", diem_mac_dinh_moi_cau: 1.0 },
+              phan_3_short: { label: "Phần III. Câu trắc nghiệm trả lời ngắn", diem_mac_dinh_moi_cau: 0.5 },
+              phan_4_essay: { label: "Phần IV. Tự luận", diem_mac_dinh_moi_cau: 2.0 }
+            },
+            huong_dan_cham_tong_quat: [
+              "Giám khảo chấm theo đúng từng ý tiêu chí ở từng dòng riêng biệt.",
+              "Học sinh có cách diễn đạt tương đương, đúng bản chất Tin học vẫn cho điểm tối đa."
+            ]
+          },
+          questions: [
+            {
+              id: "Q001",
+              bai_hoc_id: "TIN9_B02_THONGTIN",
+              yccd_ma: "YCCD_TIN9_B02_2",
+              phan: 1,
+              type: "mcq",
+              level: "nhan_biet",
+              points: 0.25,
+              xp: 10,
+              time_limit_sec: 30,
+              shuffle: true,
+              allow_in_quick_game: true,
+              prompt: "Tiêu chí nào sau đây KHÔNG phải là tiêu chí đánh giá chất lượng thông tin?",
+              prompt_en: "Which of the following is NOT a criterion for evaluating information quality?",
+              media: [],
+              tags: ["15p", "gk1", "de_chinh"],
+              explanation: "Bốn tiêu chí đánh giá chất lượng thông tin gồm: tính mới, tính chính xác, tính đầy đủ và tính sử dụng được.",
+              data: {
+                options: [
+                  { key: "A", text: "Tính chính xác", text_en: "Accuracy" },
+                  { key: "B", text: "Tính đầy đủ", text_en: "Completeness" },
+                  { key: "C", text: "Tính mới", text_en: "Timeliness" },
+                  { key: "D", text: "Tính sặc sỡ (nhiều màu sắc)", text_en: "Colorfulness" }
+                ],
+                answer_key: "D"
+              }
+            },
+            {
+              id: "Q002",
+              bai_hoc_id: "TIN9_B02_THONGTIN",
+              yccd_ma: "YCCD_TIN9_B02_2",
+              phan: 2,
+              type: "true_false_group",
+              level: "thong_hieu",
+              points: 1.0,
+              xp: 30,
+              time_limit_sec: 90,
+              shuffle: false,
+              allow_in_quick_game: true,
+              prompt: "Một học sinh lớp 9 đang tìm hiểu thông tin để đăng ký nguyện vọng vào lớp 10 THPT. Trong mỗi ý a, b, c, d dưới đây, hãy chọn Đúng hoặc Sai.",
+              prompt_en: "A Grade 9 student is researching information to choose a high school. Decide whether each statement a–d is True or False.",
+              media: [],
+              tags: ["15p", "gk1", "de_chinh"],
+              explanation: "Khi chọn trường THPT, cần ưu tiên nguồn chính thức, số liệu năm gần nhất và xem đủ tiêu chí.",
+              data: {
+                statements: [
+                  { key: "a", text: "Chỉ sử dụng bảng điểm chuẩn tuyển sinh từ 5 năm trước để chốt nguyện vọng năm nay là đảm bảo tính mới của thông tin.", is_true: false, level: "thong_hieu", yccd_ma: "YCCD_TIN9_B02_2" },
+                  { key: "b", text: "Tra cứu thông báo tuyển sinh chính thức trên cổng thông tin điện tử của Sở Giáo dục và Đào tạo giúp nâng cao tính chính xác của thông tin.", is_true: true, level: "nhan_biet", yccd_ma: "YCCD_TIN9_B02_2" },
+                  { key: "c", text: "Chỉ cần biết tên trường mà không tìm hiểu chỉ tiêu, tổ hợp môn và khoảng cách đi lại là đã đảm bảo tính đầy đủ.", is_true: false, level: "thong_hieu", yccd_ma: "YCCD_TIN9_B02_2" },
+                  { key: "d", text: "Thông tin về học phí và điều kiện bán trú giúp gia đình cân nhắc phù hợp hoàn cảnh thể hiện tính sử dụng được của thông tin.", is_true: true, level: "van_dung", yccd_ma: "YCCD_TIN9_B02_2" }
+                ],
+                scoring_rule: {
+                  mode: "progressive_4",
+                  points_by_correct_count: { "0": 0, "1": 0.1, "2": 0.25, "3": 0.5, "4": 1.0 }
+                }
+              }
+            },
+            {
+              id: "Q003",
+              bai_hoc_id: "TIN9_B02_THONGTIN",
+              yccd_ma: "YCCD_TIN9_B02_1",
+              phan: 3,
+              type: "short_answer",
+              level: "nhan_biet",
+              points: 0.5,
+              xp: 20,
+              time_limit_sec: 45,
+              shuffle: true,
+              allow_in_quick_game: true,
+              prompt: "Trong bài học, có bao nhiêu tiêu chí chính để đánh giá chất lượng thông tin? (Chỉ nhập số nguyên)",
+              prompt_en: "How many main criteria are used to evaluate information quality? (Enter an integer)",
+              media: [],
+              tags: ["15p", "gk1", "de_chinh"],
+              explanation: "Có 4 tiêu chí chính: tính mới, tính chính xác, tính đầy đủ và tính sử dụng được.",
+              data: {
+                accepted_answers: ["4", "4 tiêu chí", "bốn"],
+                match_mode: "exact_normalized",
+                numeric_tolerance: 0,
+                unit: "",
+                case_sensitive: false
+              }
+            },
+            {
+              id: "Q004",
+              bai_hoc_id: "TIN9_B02_THONGTIN",
+              yccd_ma: "YCCD_TIN9_B02_2",
+              phan: 4,
+              type: "essay",
+              level: "van_dung",
+              points: 2.0,
+              xp: 0,
+              time_limit_sec: 480,
+              shuffle: false,
+              allow_in_quick_game: false,
+              prompt: "Bạn Minh thấy một quảng cáo khóa học lập trình Python trực tuyến trên mạng xã hội và muốn đăng ký ngay. Hãy nêu 2 tiêu chí chất lượng thông tin Minh cần kiểm tra trước khi quyết định, đồng thời đề xuất 1 việc làm cụ thể cho mỗi tiêu chí.",
+              prompt_en: "Minh sees an online Python course ad on social media and wants to enroll immediately. State 2 information quality criteria Minh should check and suggest 1 concrete action for each.",
+              media: [],
+              tags: ["gk1", "de_chinh"],
+              explanation: "Câu hỏi mở nhằm rèn kỹ năng phản biện khi tiếp nhận thông tin trên môi trường số.",
+              data: {
+                sample_answer: "Minh nên kiểm tra tính chính xác (đối chiếu địa chỉ, website chính thức, đánh giá từ học viên thật) và tính đầy đủ (hỏi rõ học phí, thời lượng, nội dung bài học và chính sách hoàn tiền).",
+                rubric_steps: [
+                  { step: 1, criteria: "Nêu đúng tiêu chí chất lượng thứ nhất (VD: tính chính xác / tính đầy đủ / tính mới / tính sử dụng được).", points: 0.5 },
+                  { step: 2, criteria: "Đề xuất được 1 việc làm cụ thể, khả thi cho tiêu chí thứ nhất.", points: 0.5 },
+                  { step: 3, criteria: "Nêu đúng tiêu chí chất lượng thứ hai (khác tiêu chí thứ nhất).", points: 0.5 },
+                  { step: 4, criteria: "Đề xuất được 1 việc làm cụ thể, khả thi cho tiêu chí thứ hai.", points: 0.5 }
+                ],
+                word_limit: 200
+              }
+            }
+          ],
+          lesson_bridge: {
+            activities: {
+              khoi_dong_ids: ["Q001"],
+              hinh_thanh_ids: ["Q002"],
+              luyen_tap_ids: ["Q003"],
+              van_dung_ids: ["Q004"]
+            }
+          },
+          results_log: [],
+          legacy_extras: {}
+        };
+      }
+
+      function createBlankPackage() {
+        const stamp = nowIsoLocal().slice(0, 10).replace(/-/g, "");
+        return {
+          schema_version: "eco-json/1.0",
+          package_id: "ECO_NEW_" + stamp,
+          source_app: "eco_json_studio",
+          created_at: nowIsoLocal(),
+          updated_at: nowIsoLocal(),
+          meta: {
+            mon: "Tin học",
+            khoi: 9,
+            bo_sach: "Kết nối tri thức với cuộc sống",
+            hoc_ky: 1,
+            chu_de: "",
+            bai_hoc_id: "TIN9_B01",
+            ten_bai: "Bài học mới",
+            ten_bai_en: "",
+            thoi_luong_phut: 45,
+            yccd: [
+              { ma: "YCCD_TIN9_B01_1", mo_ta: "Mô tả yêu cầu cần đạt 1...", mo_ta_en: "", muc_do_chinh: "nhan_biet" }
+            ],
+            clil_terms: []
+          },
+          exam_config: {
+            school_name: "Trường THCS Kiên Lương",
+            tieu_de_de: "Kiểm tra định kỳ",
+            ma_de: "MAIN",
+            backup_pair_id: "BACKUP",
+            thoi_gian_lam_bai_phut: 45,
+            cau_truc_phan: {
+              phan_1_mcq: { label: "Phần I. Câu trắc nghiệm nhiều phương án lựa chọn", diem_mac_dinh_moi_cau: 0.25 },
+              phan_2_tf4: { label: "Phần II. Câu trắc nghiệm đúng sai", diem_mac_dinh_moi_cau: 1.0 },
+              phan_3_short: { label: "Phần III. Câu trắc nghiệm trả lời ngắn", diem_mac_dinh_moi_cau: 0.5 },
+              phan_4_essay: { label: "Phần IV. Tự luận", diem_mac_dinh_moi_cau: 2.0 }
+            },
+            huong_dan_cham_tong_quat: [
+              "Giám khảo chấm theo đúng từng ý tiêu chí ở từng dòng riêng biệt."
+            ]
+          },
+          questions: [],
+          lesson_bridge: {
+            activities: {
+              khoi_dong_ids: [],
+              hinh_thanh_ids: [],
+              luyen_tap_ids: [],
+              van_dung_ids: []
+            }
+          },
+          results_log: [],
+          legacy_extras: {}
+        };
+      }
+
+      /* ============ ECO ADAPTER CORE ============ */
+      const EcoAdapter = {
+        validate(pkg) {
+          const errors = [];
+          const warnings = [];
+          if (!pkg || typeof pkg !== "object") {
+            return { valid: false, errors: ["Dữ liệu không phải đối tượng JSON hợp lệ."], warnings };
+          }
+          if (pkg.schema_version !== "eco-json/1.0") {
+            errors.push(`Thiếu hoặc sai schema_version ("${pkg.schema_version || ""}"), cần "eco-json/1.0".`);
+          }
+          if (!pkg.meta?.bai_hoc_id?.trim()) {
+            errors.push("Thiếu mã bài học (meta.bai_hoc_id).");
+          }
+          if (!pkg.meta?.ten_bai?.trim()) {
+            warnings.push("Chưa nhập tên bài học (meta.ten_bai).");
+          }
+
+          const yccdList = Array.isArray(pkg.meta?.yccd) ? pkg.meta.yccd : [];
+          const yccdSet = new Set(yccdList.map(y => (y.ma || "").trim()).filter(Boolean));
+          if (yccdList.length === 0) {
+            warnings.push("meta.yccd đang trống — nên khai báo ít nhất 1 mã YCCĐ để thống kê kết quả.");
+          }
+
+          const questions = Array.isArray(pkg.questions) ? pkg.questions : [];
+          if (questions.length === 0) {
+            errors.push("Mảng questions đang trống. Hãy thêm ít nhất 1 câu hỏi.");
+          }
+
+          const seenIds = new Set();
+          questions.forEach((q, idx) => {
+            const label = q?.id || `Câu #${idx + 1}`;
+            if (!q || typeof q !== "object") {
+              errors.push(`Phần tử thứ ${idx + 1} trong questions không hợp lệ.`);
+              return;
+            }
+            if (!q.id || !String(q.id).trim()) {
+              errors.push(`Câu thứ ${idx + 1}: thiếu mã câu (id).`);
+            } else if (seenIds.has(q.id)) {
+              errors.push(`Trùng mã câu hỏi (id): "${q.id}".`);
+            } else {
+              seenIds.add(q.id);
+            }
+
+            if (!q.prompt || !String(q.prompt).trim()) {
+              errors.push(`${label}: nội dung câu hỏi (prompt) đang để trống.`);
+            }
+            if (!["mcq", "true_false_group", "short_answer", "essay", "matching", "scenario"].includes(q.type)) {
+              errors.push(`${label}: loại câu hỏi (type="${q.type}") không được hỗ trợ.`);
+            }
+            if (typeof q.points !== "number" || Number.isNaN(q.points) || q.points < 0) {
+              errors.push(`${label}: điểm số (points) không hợp lệ.`);
+            }
+            if (!q.yccd_ma || !String(q.yccd_ma).trim()) {
+              warnings.push(`${label}: chưa gắn mã yccd_ma.`);
+            } else if (yccdSet.size > 0 && !yccdSet.has(q.yccd_ma)) {
+              warnings.push(`${label}: mã "${q.yccd_ma}" chưa có trong danh mục meta.yccd.`);
+            }
+            if (!q.explanation || !String(q.explanation).trim()) {
+              warnings.push(`${label}: chưa có giải thích ngắn (explanation).`);
+            }
+            if (!q.prompt_en || !String(q.prompt_en).trim()) {
+              warnings.push(`${label}: chưa có bản dịch tiếng Anh (prompt_en) cho EduCLIL 5512.`);
+            }
+
+            // Media size check
+            (q.media || []).forEach((m, mi) => {
+              if (m?.data && m.data.length > 340000) {
+                warnings.push(`${label}: ảnh #${mi + 1} có dung lượng base64 khá lớn (~${formatBytes(Math.round(m.data.length * 0.75))}), có thể làm đầy bộ nhớ trình duyệt.`);
+              }
+            });
+
+            // Type-specific checks
+            if (q.type === "mcq") {
+              const opts = Array.isArray(q.data?.options) ? q.data.options : [];
+              if (opts.length < 2) {
+                errors.push(`${label} (MCQ): cần tối thiểu 2 phương án lựa chọn.`);
+              } else if (opts.length !== 4) {
+                warnings.push(`${label} (MCQ): hiện có ${opts.length} phương án (chuẩn Công văn 7991 thường có 4 phương án A–D).`);
+              }
+              const keySet = new Set();
+              opts.forEach((o, oi) => {
+                if (!o.key) errors.push(`${label}: phương án #${oi + 1} thiếu key.`);
+                if (keySet.has(o.key)) errors.push(`${label}: trùng ký hiệu phương án "${o.key}".`);
+                keySet.add(o.key);
+                if (!String(o.text || "").trim()) errors.push(`${label}: phương án ${o.key || oi + 1} chưa có nội dung.`);
+              });
+              if (!keySet.has(q.data?.answer_key)) {
+                errors.push(`${label} (MCQ): answer_key "${q.data?.answer_key}" không khớp bất kỳ phương án nào.`);
+              }
+            }
+
+            if (q.type === "true_false_group") {
+              const st = Array.isArray(q.data?.statements) ? q.data.statements : [];
+              if (st.length !== 4) {
+                errors.push(`${label} (Đúng/Sai): cần đủ 4 ý a, b, c, d (hiện có ${st.length}).`);
+              }
+              st.forEach((s, si) => {
+                if (!String(s.text || "").trim()) {
+                  errors.push(`${label}: ý ${s.key || si + 1} chưa có nội dung.`);
+                }
+                if (typeof s.is_true !== "boolean") {
+                  errors.push(`${label}: ý ${s.key || si + 1} thiếu giá trị boolean Đúng/Sai.`);
+                }
+              });
+              const pbc = q.data?.scoring_rule?.points_by_correct_count;
+              if (!pbc || typeof pbc !== "object") {
+                warnings.push(`${label} (Đúng/Sai): thiếu scoring_rule.points_by_correct_count.`);
+              } else if (Math.abs((Number(pbc["4"]) || 0) - (Number(q.points) || 0)) > 0.001) {
+                warnings.push(`${label} (Đúng/Sai): điểm tối đa khi đúng 4/4 ý (${pbc["4"]}) khác trường points (${q.points}).`);
+              }
+            }
+
+            if (q.type === "short_answer") {
+              const ans = Array.isArray(q.data?.accepted_answers)
+                ? q.data.accepted_answers.map(x => String(x || "").trim()).filter(Boolean)
+                : [];
+              if (ans.length === 0) {
+                errors.push(`${label} (Trả lời ngắn): chưa có đáp án chấp nhận (accepted_answers).`);
+              }
+            }
+
+            if (q.type === "essay") {
+              const steps = Array.isArray(q.data?.rubric_steps) ? q.data.rubric_steps : [];
+              if (steps.length === 0) {
+                warnings.push(`${label} (Tự luận): chưa tách các dòng tiêu chí chấm (rubric_steps).`);
+              } else {
+                const sum = steps.reduce((acc, s) => acc + (Number(s.points) || 0), 0);
+                if (Math.abs(sum - (Number(q.points) || 0)) > 0.001) {
+                  warnings.push(`${label} (Tự luận): tổng điểm rubric (${sum.toFixed(2)}) khác điểm câu hỏi (${Number(q.points).toFixed(2)}).`);
+                }
+                steps.forEach((s, si) => {
+                  if (!String(s.criteria || "").trim()) {
+                    warnings.push(`${label}: tiêu chí chấm dòng ${si + 1} đang để trống.`);
+                  }
+                });
+              }
+              if (!String(q.data?.sample_answer || "").trim()) {
+                warnings.push(`${label} (Tự luận): chưa nhập gợi ý đáp án mẫu (sample_answer).`);
+              }
+            }
+          });
+
+          // Dangling lesson_bridge IDs
+          const acts = pkg.lesson_bridge?.activities || {};
+          Object.entries(acts).forEach(([k, arr]) => {
+            if (!Array.isArray(arr)) return;
+            arr.forEach(id => {
+              if (!seenIds.has(id)) {
+                warnings.push(`lesson_bridge.${k} chứa mã "${id}" không còn tồn tại trong questions.`);
+              }
+            });
+          });
+
+          // Total score note
+          const totalPts = questions.reduce((acc, q) => acc + (Number(q.points) || 0), 0);
+          if (questions.length > 0 && Math.abs(totalPts - 10) > 0.001) {
+            warnings.push(`Lưu ý: Tổng điểm các câu hiện là ${totalPts.toFixed(2)} điểm (nếu xuất thành đề thi hoàn chỉnh hãy cân nhắc đủ 10.0 điểm).`);
+          }
+
+          return { valid: errors.length === 0, errors, warnings, totalPts };
+        },
+
+        splitFor7991(pkg) {
+          const qs = pkg.questions || [];
+          return {
+            phan1: qs.filter(q => q.type === "mcq"),
+            phan2: qs.filter(q => q.type === "true_false_group"),
+            phan3: qs.filter(q => q.type === "short_answer"),
+            phan4: qs.filter(q => q.type === "essay")
+          };
+        },
+
+        forArenaGame(pkg) {
+          return (pkg.questions || []).filter(q => {
+            if (q.allow_in_quick_game === false) return false;
+            return ["mcq", "true_false_group", "short_answer", "matching", "scenario"].includes(q.type);
+          });
+        },
+
+        toStudentPackage(pkg, opts = {}) {
+          const includeEssayPrompts = Boolean(opts.includeEssayPrompts);
+          const stripAnswerKeys = Boolean(opts.stripAnswerKeys);
+          const stripExplanation = opts.stripExplanation !== false;
+
+          const clone = deepClone(pkg);
+          clone.results_log = [];
+          clone.legacy_extras = {};
+          if (clone.exam_config) {
+            delete clone.exam_config.huong_dan_cham_tong_quat;
+          }
+          clone.questions = (clone.questions || [])
+            .filter(q => {
+              if (q.type === "essay") return includeEssayPrompts;
+              return q.allow_in_quick_game !== false;
+            })
+            .map(q => {
+              if (stripExplanation) delete q.explanation;
+              if (q.type === "essay" && q.data) {
+                delete q.data.rubric_steps;
+                delete q.data.sample_answer;
+              }
+              if (stripAnswerKeys && q.data) {
+                if (q.type === "mcq") delete q.data.answer_key;
+                if (q.type === "true_false_group" && Array.isArray(q.data.statements)) {
+                  q.data.statements.forEach(s => delete s.is_true);
+                }
+                if (q.type === "short_answer") delete q.data.accepted_answers;
+              }
+              return q;
+            });
+          return clone;
+        }
+      };
+
+      /* ============ STATE & PERSISTENCE ============ */
+      const state = {
+        pkg: null,
+        selectedId: null,
+        rawMode: "full",
+        saveTimer: null
+      };
+
+      function ensureStructure(pkg) {
+        if (!pkg.meta) pkg.meta = {};
+        if (!Array.isArray(pkg.meta.yccd)) pkg.meta.yccd = [];
+        if (!Array.isArray(pkg.meta.clil_terms)) pkg.meta.clil_terms = [];
+        if (!pkg.exam_config) pkg.exam_config = {};
+        if (!pkg.exam_config.cau_truc_phan) {
+          pkg.exam_config.cau_truc_phan = {
+            phan_1_mcq: { label: "Phần I. Câu trắc nghiệm nhiều phương án lựa chọn", diem_mac_dinh_moi_cau: 0.25 },
+            phan_2_tf4: { label: "Phần II. Câu trắc nghiệm đúng sai", diem_mac_dinh_moi_cau: 1.0 },
+            phan_3_short: { label: "Phần III. Câu trắc nghiệm trả lời ngắn", diem_mac_dinh_moi_cau: 0.5 },
+            phan_4_essay: { label: "Phần IV. Tự luận", diem_mac_dinh_moi_cau: 2.0 }
+          };
+        }
+        if (!Array.isArray(pkg.exam_config.huong_dan_cham_tong_quat)) {
+          pkg.exam_config.huong_dan_cham_tong_quat = [];
+        }
+        if (!Array.isArray(pkg.questions)) pkg.questions = [];
+        if (!pkg.lesson_bridge) pkg.lesson_bridge = { activities: {} };
+        if (!pkg.lesson_bridge.activities) pkg.lesson_bridge.activities = {};
+        ["khoi_dong_ids", "hinh_thanh_ids", "luyen_tap_ids", "van_dung_ids"].forEach(k => {
+          if (!Array.isArray(pkg.lesson_bridge.activities[k])) pkg.lesson_bridge.activities[k] = [];
+        });
+        if (!Array.isArray(pkg.results_log)) pkg.results_log = [];
+        if (!pkg.legacy_extras || typeof pkg.legacy_extras !== "object") pkg.legacy_extras = {};
+        return pkg;
+      }
+
+      let toastTimer = null;
+      function showToast(msg, type = "ok") {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = "toast show " + type;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = "toast"; }, 2800);
+      }
+
+      function touchAndSave(immediate = false) {
+        state.pkg.updated_at = nowIsoLocal();
+        const doSave = () => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.pkg));
+            const t = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            document.getElementById("saveStatus").textContent = `Đã lưu cục bộ (${t})`;
+          } catch (e) {
+            document.getElementById("saveStatus").textContent = "Đầy bộ nhớ localStorage — hãy tải tệp .json!";
+            showToast("Bộ nhớ trình duyệt đã đầy (thường do ảnh base64 lớn). Hãy bấm Xuất Eco-JSON để lưu!", "err");
+          }
+          updateHeaderBadge();
+          renderSummaryBar();
+        };
+        if (immediate) {
+          clearTimeout(state.saveTimer);
+          doSave();
+        } else {
+          clearTimeout(state.saveTimer);
+          state.saveTimer = setTimeout(doSave, 220);
+        }
+      }
+
+      function updateHeaderBadge() {
+        const res = EcoAdapter.validate(state.pkg);
+        const badge = document.getElementById("statusBadge");
+        if (res.errors.length > 0) {
+          badge.className = "badge badge-err";
+          badge.textContent = `${res.errors.length} lỗi • ${res.warnings.length} cảnh báo`;
+        } else if (res.warnings.length > 0) {
+          badge.className = "badge badge-warn";
+          badge.textContent = `Hợp lệ • ${res.warnings.length} lưu ý`;
+        } else {
+          badge.className = "badge badge-ok";
+          badge.textContent = "Hợp lệ 100%";
+        }
+      }
+
+      function nextQuestionId() {
+        const nums = state.pkg.questions
+          .map(q => {
+            const m = String(q.id || "").match(/(\d+)$/);
+            return m ? parseInt(m[1], 10) : 0;
+          });
+        let n = (nums.length ? Math.max(...nums) : 0) + 1;
+        let id = "Q" + String(n).padStart(3, "0");
+        const existing = new Set(state.pkg.questions.map(q => q.id));
+        while (existing.has(id)) {
+          n++;
+          id = "Q" + String(n).padStart(3, "0");
+        }
+        return id;
+      }
+
+      function getSelectedQuestion() {
+        return state.pkg.questions.find(q => q.id === state.selectedId) || null;
+      }
+
+      function downloadJson(obj, filename) {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      /* ============ RENDER FUNCTIONS ============ */
+      function renderAll() {
+        ensureStructure(state.pkg);
+        renderMetaTab();
+        renderSummaryBar();
+        renderQuestionList();
+        renderEditor();
+        renderValidatorTab();
+        renderRawTab();
+        updateHeaderBadge();
+      }
+
+      function renderSummaryBar() {
+        const parts = EcoAdapter.splitFor7991(state.pkg);
+        const totalPts = state.pkg.questions.reduce((s, q) => s + (Number(q.points) || 0), 0);
+        const sum = arr => arr.reduce((s, q) => s + (Number(q.points) || 0), 0).toFixed(2);
+        const bar = document.getElementById("qSummaryBar");
+        bar.innerHTML = `
+          <span class="badge badge-muted">Tổng: ${state.pkg.questions.length} câu • ${totalPts.toFixed(2)} đ</span>
+          <span class="badge badge-teal">P.I: ${parts.phan1.length} (${sum(parts.phan1)}đ)</span>
+          <span class="badge badge-blue">P.II: ${parts.phan2.length} (${sum(parts.phan2)}đ)</span>
+          <span class="badge badge-purple">P.III: ${parts.phan3.length} (${sum(parts.phan3)}đ)</span>
+          <span class="badge badge-muted">P.IV: ${parts.phan4.length} (${sum(parts.phan4)}đ)</span>
+        `;
+      }
+
+      function renderQuestionList() {
+        const typeFilter = document.getElementById("qFilterType").value;
+        const levelFilter = document.getElementById("qFilterLevel").value;
+        const kw = document.getElementById("qSearch").value.trim().toLowerCase();
+
+        const list = state.pkg.questions.filter(q => {
+          if (typeFilter !== "all" && q.type !== typeFilter) return false;
+          if (levelFilter !== "all" && q.level !== levelFilter) return false;
+          if (kw) {
+            const hay = [q.id, q.prompt, q.prompt_en, q.yccd_ma, (q.tags || []).join(" ")].join(" ").toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
+          return true;
+        });
+
+        const el = document.getElementById("questionList");
+        if (list.length === 0) {
+          el.innerHTML = `<div class="hint" style="text-align:center; padding:24px 8px;">Không có câu hỏi khớp bộ lọc.</div>`;
+          return;
+        }
+
+        el.innerHTML = list.map(q => {
+          const tm = TYPE_META[q.type] || { label: q.type, badge: "badge-muted" };
+          const sel = q.id === state.selectedId ? "selected" : "";
+          const pts = Number(q.points || 0).toFixed(2).replace(/\.00$/, "");
+          const hasImg = (q.media || []).length > 0 ? ` • 🖼 ${q.media.length}` : "";
+          return `
+            <div class="q-item ${sel}" data-qid="${esc(q.id)}">
+              <div class="q-item-top">
+                <div class="inline-row" style="gap:5px;">
+                  <strong class="mono">${esc(q.id)}</strong>
+                  <span class="badge ${tm.badge}">${esc(tm.label)}</span>
+                </div>
+                <span class="badge badge-muted">${pts} đ</span>
+              </div>
+              <div class="q-item-prompt">${esc(q.prompt || "(Chưa nhập nội dung câu hỏi)")}</div>
+              <div class="q-item-meta">
+                <span>${esc(LEVEL_LABELS[q.level] || q.level)}</span>
+                <span>• ${esc(q.yccd_ma || "Chưa gắn YCCĐ")}</span>
+                ${q.xp ? `<span>• ${q.xp} XP</span>` : ""}
+                ${hasImg}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        el.querySelectorAll(".q-item").forEach(node => {
+          node.addEventListener("click", () => {
+            state.selectedId = node.getAttribute("data-qid");
+            renderQuestionList();
+            renderEditor();
+          });
+        });
+      }
+
+      function populateYccdSelect(selectEl, currentVal) {
+        const opts = (state.pkg.meta.yccd || []).map(y =>
+          `<option value="${esc(y.ma)}">${esc(y.ma)} — ${esc((y.mo_ta || "").slice(0, 58))}</option>`
+        );
+        let html = `<option value="">-- Chưa gắn YCCĐ --</option>` + opts.join("");
+        if (currentVal && !(state.pkg.meta.yccd || []).some(y => y.ma === currentVal)) {
+          html += `<option value="${esc(currentVal)}">${esc(currentVal)} (chưa có trong meta.yccd)</option>`;
+        }
+        selectEl.innerHTML = html;
+        selectEl.value = currentVal || "";
+      }
+
+      function syncQuestionListItemUI(q) {
+        const card = document.querySelector(`.q-item[data-qid="${CSS.escape(q.id)}"]`);
+        if (!card) return;
+        const pts = Number(q.points || 0).toFixed(2).replace(/\.00$/, "");
+        const hasImg = (q.media || []).length > 0 ? ` • 🖼 ${q.media.length}` : "";
+        card.querySelector(".q-item-prompt").textContent = q.prompt || "(Chưa nhập nội dung câu hỏi)";
+        const badges = card.querySelectorAll(".q-item-top .badge");
+        if (badges[1]) badges[1].textContent = `${pts} đ`;
+        card.querySelector(".q-item-meta").innerHTML = `
+          <span>${esc(LEVEL_LABELS[q.level] || q.level)}</span>
+          <span>• ${esc(q.yccd_ma || "Chưa gắn YCCĐ")}</span>
+          ${q.xp ? `<span>• ${q.xp} XP</span>` : ""}
+          ${hasImg}
+        `;
+      }
+
+      function renderEditor() {
+        const q = getSelectedQuestion();
+        const empty = document.getElementById("editorEmpty");
+        const panel = document.getElementById("editorPanel");
+        if (!q) {
+          empty.classList.remove("hidden");
+          panel.classList.add("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+        panel.classList.remove("hidden");
+
+        const tm = TYPE_META[q.type] || { label: q.type };
+        document.getElementById("editorTitle").textContent = `${q.id} — ${tm.label}`;
+        document.getElementById("ed_id").value = q.id || "";
+        populateYccdSelect(document.getElementById("ed_yccd_ma"), q.yccd_ma);
+        document.getElementById("ed_level").value = q.level || "nhan_biet";
+        document.getElementById("ed_points").value = q.points ?? 0;
+        document.getElementById("ed_xp").value = q.xp ?? 0;
+        document.getElementById("ed_time_limit_sec").value = q.time_limit_sec ?? 30;
+        document.getElementById("ed_tags").value = (q.tags || []).join(", ");
+        document.getElementById("ed_shuffle").checked = Boolean(q.shuffle);
+        document.getElementById("ed_quick_game").checked = q.allow_in_quick_game !== false;
+        document.getElementById("ed_prompt").value = q.prompt || "";
+        document.getElementById("ed_prompt_en").value = q.prompt_en || "";
+        document.getElementById("ed_explanation").value = q.explanation || "";
+
+        const acts = state.pkg.lesson_bridge.activities;
+        document.getElementById("ed_br_kd").checked = acts.khoi_dong_ids.includes(q.id);
+        document.getElementById("ed_br_ht").checked = acts.hinh_thanh_ids.includes(q.id);
+        document.getElementById("ed_br_lt").checked = acts.luyen_tap_ids.includes(q.id);
+        document.getElementById("ed_br_vd").checked = acts.van_dung_ids.includes(q.id);
+
+        renderTypeSpecificEditor(q);
+        renderMediaEditor(q);
+      }
+
+      function renderTypeSpecificEditor(q) {
+        const box = document.getElementById("ed_type_specific");
+        if (!q.data) q.data = {};
+
+        if (q.type === "mcq") {
+          if (!Array.isArray(q.data.options) || q.data.options.length === 0) {
+            q.data.options = ["A", "B", "C", "D"].map(k => ({ key: k, text: "", text_en: "" }));
+          }
+          box.innerHTML = `
+            <div class="sec-label" style="margin-top:0;">Phần I — Các phương án lựa chọn (chọn 1 đáp án đúng)</div>
+            <div id="mcqOptionsWrap">
+              ${q.data.options.map((opt, idx) => {
+                const isC = q.data.answer_key === opt.key;
+                return `
+                  <div class="opt-card ${isC ? "is-correct" : ""}" data-opt-idx="${idx}">
+                    <div class="inline-row" style="flex-wrap:nowrap; align-items:flex-start;">
+                      <label class="inline-row" style="cursor:pointer; flex-shrink:0; margin-top:4px;" title="Đặt làm đáp án đúng">
+                        <input type="radio" name="mcq_answer" value="${esc(opt.key)}" ${isC ? "checked" : ""} />
+                        <span class="opt-key-pill">${esc(opt.key)}</span>
+                      </label>
+                      <div class="grid grid-2" style="flex:1; gap:8px;">
+                        <div class="field">
+                          <input type="text" data-mcq-field="text" data-opt-idx="${idx}" value="${esc(opt.text)}" placeholder="Nội dung phương án ${esc(opt.key)}" />
+                        </div>
+                        <div class="field">
+                          <input type="text" data-mcq-field="text_en" data-opt-idx="${idx}" value="${esc(opt.text_en || "")}" placeholder="Tiếng Anh (tùy chọn)" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          box.querySelectorAll('input[name="mcq_answer"]').forEach(radio => {
+            radio.addEventListener("change", () => {
+              q.data.answer_key = radio.value;
+              box.querySelectorAll(".opt-card").forEach(card => {
+                const r = card.querySelector('input[type="radio"]');
+                card.classList.toggle("is-correct", r.value === q.data.answer_key);
+              });
+              touchAndSave();
+            });
+          });
+          box.querySelectorAll("[data-mcq-field]").forEach(inp => {
+            inp.addEventListener("input", () => {
+              const i = Number(inp.dataset.optIdx);
+              const f = inp.dataset.mcqField;
+              q.data.options[i][f] = inp.value;
+              touchAndSave();
+            });
+          });
+          return;
+        }
+
+        if (q.type === "true_false_group") {
+          const keys = ["a", "b", "c", "d"];
+          if (!Array.isArray(q.data.statements)) q.data.statements = [];
+          while (q.data.statements.length < 4) {
+            q.data.statements.push({
+              key: keys[q.data.statements.length],
+              text: "",
+              is_true: true,
+              level: q.level || "thong_hieu",
+              yccd_ma: q.yccd_ma || ""
+            });
+          }
+          if (!q.data.scoring_rule) {
+            q.data.scoring_rule = { mode: "progressive_4", points_by_correct_count: { "0": 0, "1": 0.1, "2": 0.25, "3": 0.5, "4": 1.0 } };
+          }
+          const pbc = q.data.scoring_rule.points_by_correct_count;
+
+          box.innerHTML = `
+            <div class="sec-label" style="margin-top:0;">Phần II — 4 mệnh đề Đúng / Sai (a, b, c, d)</div>
+            ${q.data.statements.map((st, idx) => `
+              <div class="opt-card">
+                <div class="inline-row" style="justify-content:space-between; margin-bottom:6px;">
+                  <div class="inline-row">
+                    <span class="opt-key-pill">${esc(st.key || keys[idx])}</span>
+                    <select data-tf-toggle="${idx}" style="font-weight:700;">
+                      <option value="true" ${st.is_true ? "selected" : ""}>ĐÚNG</option>
+                      <option value="false" ${!st.is_true ? "selected" : ""}>SAI</option>
+                    </select>
+                  </div>
+                  <div class="inline-row">
+                    <select data-tf-level="${idx}">
+                      <option value="nhan_biet" ${st.level === "nhan_biet" ? "selected" : ""}>Nhận biết</option>
+                      <option value="thong_hieu" ${st.level === "thong_hieu" ? "selected" : ""}>Thông hiểu</option>
+                      <option value="van_dung" ${st.level === "van_dung" ? "selected" : ""}>Vận dụng</option>
+                    </select>
+                    <select data-tf-yccd="${idx}" style="max-width:210px;"></select>
+                  </div>
+                </div>
+                <div class="field">
+                  <textarea data-tf-text="${idx}" style="min-height:48px;" placeholder="Nội dung mệnh đề ${esc(st.key || keys[idx])}...">${esc(st.text)}</textarea>
+                </div>
+              </div>
+            `).join("")}
+
+            <div class="sub-item" style="margin-top:8px;">
+              <div class="hint" style="font-weight:700; margin-bottom:6px;">Quy tắc tính điểm lũy tiến theo số ý đúng (scoring_rule)</div>
+              <div class="grid grid-4">
+                ${["1", "2", "3", "4"].map(k => `
+                  <div class="field">
+                    <label>Đúng ${k}/4 ý</label>
+                    <input type="number" step="0.05" min="0" data-tf-pts="${k}" value="${esc(pbc[k] ?? 0)}" />
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+          box.querySelectorAll("[data-tf-yccd]").forEach(sel => {
+            const idx = Number(sel.dataset.tfYccd);
+            populateYccdSelect(sel, q.data.statements[idx].yccd_ma || q.yccd_ma);
+            sel.addEventListener("change", () => {
+              q.data.statements[idx].yccd_ma = sel.value;
+              touchAndSave();
+            });
+          });
+          box.querySelectorAll("[data-tf-toggle]").forEach(sel => {
+            sel.addEventListener("change", () => {
+              q.data.statements[Number(sel.dataset.tfToggle)].is_true = sel.value === "true";
+              touchAndSave();
+            });
+          });
+          box.querySelectorAll("[data-tf-level]").forEach(sel => {
+            sel.addEventListener("change", () => {
+              q.data.statements[Number(sel.dataset.tfLevel)].level = sel.value;
+              touchAndSave();
+            });
+          });
+          box.querySelectorAll("[data-tf-text]").forEach(ta => {
+            ta.addEventListener("input", () => {
+              q.data.statements[Number(ta.dataset.tfText)].text = ta.value;
+              touchAndSave();
+            });
+          });
+          box.querySelectorAll("[data-tf-pts]").forEach(inp => {
+            inp.addEventListener("input", () => {
+              q.data.scoring_rule.points_by_correct_count[inp.dataset.tfPts] = parseFloat(inp.value) || 0;
+              touchAndSave();
+            });
+          });
+          return;
+        }
+
+        if (q.type === "short_answer") {
+          const accepted = Array.isArray(q.data.accepted_answers) ? q.data.accepted_answers.join("\n") : "";
+          box.innerHTML = `
+            <div class="sec-label" style="margin-top:0;">Phần III — Đáp án trả lời ngắn</div>
+            <div class="field">
+              <label for="sa_accepted">Các đáp án chấp nhận (mỗi dòng 1 cách ghi tương đương)</label>
+              <textarea id="sa_accepted" style="min-height:80px;" placeholder="Ví dụ:\n4\n4 tiêu chí\nbốn">${esc(accepted)}</textarea>
+            </div>
+            <div class="grid grid-3" style="margin-top:10px;">
+              <div class="field">
+                <label for="sa_mode">Chế độ so khớp</label>
+                <select id="sa_mode">
+                  <option value="exact_normalized" ${q.data.match_mode === "exact_normalized" ? "selected" : ""}>Chính xác (bỏ khoảng trắng thừa)</option>
+                  <option value="numeric" ${q.data.match_mode === "numeric" ? "selected" : ""}>Giá trị số (cho phép sai số)</option>
+                  <option value="contains" ${q.data.match_mode === "contains" ? "selected" : ""}>Chứa từ khóa</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sa_tol">Sai số cho phép (nếu là số)</label>
+                <input type="number" step="0.01" id="sa_tol" value="${esc(q.data.numeric_tolerance ?? 0)}" />
+              </div>
+              <div class="field">
+                <label for="sa_unit">Đơn vị (tùy chọn)</label>
+                <input type="text" id="sa_unit" value="${esc(q.data.unit || "")}" placeholder="VD: MB, byte, cm..." />
+              </div>
+            </div>
+            <div style="margin-top:8px;">
+              <label class="check-label"><input type="checkbox" id="sa_case" ${q.data.case_sensitive ? "checked" : ""} /> Phân biệt chữ HOA / thường</label>
+            </div>
+          `;
+          document.getElementById("sa_accepted").addEventListener("input", e => {
+            q.data.accepted_answers = e.target.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            touchAndSave();
+          });
+          document.getElementById("sa_mode").addEventListener("change", e => { q.data.match_mode = e.target.value; touchAndSave(); });
+          document.getElementById("sa_tol").addEventListener("input", e => { q.data.numeric_tolerance = parseFloat(e.target.value) || 0; touchAndSave(); });
+          document.getElementById("sa_unit").addEventListener("input", e => { q.data.unit = e.target.value; touchAndSave(); });
+          document.getElementById("sa_case").addEventListener("change", e => { q.data.case_sensitive = e.target.checked; touchAndSave(); });
+          return;
+        }
+
+        if (q.type === "essay") {
+          if (!Array.isArray(q.data.rubric_steps)) q.data.rubric_steps = [];
+          const renderRubric = () => {
+            const sum = q.data.rubric_steps.reduce((s, r) => s + (Number(r.points) || 0), 0);
+            const diffOk = Math.abs(sum - (Number(q.points) || 0)) <= 0.001;
+            const badge = document.getElementById("rubricSumBadge");
+            if (badge) {
+              badge.className = "badge " + (diffOk ? "badge-ok" : "badge-warn");
+              badge.textContent = `Tổng rubric: ${sum.toFixed(2)} / ${Number(q.points || 0).toFixed(2)} đ`;
+            }
+            const wrap = document.getElementById("rubricContainer");
+            if (!wrap) return;
+            wrap.innerHTML = q.data.rubric_steps.map((r, i) => `
+              <div class="sub-item inline-row" style="flex-wrap:nowrap; align-items:flex-start;">
+                <span class="opt-key-pill" style="margin-top:4px;">${i + 1}</span>
+                <div class="field" style="flex:1;">
+                  <input type="text" data-rb-crit="${i}" value="${esc(r.criteria || "")}" placeholder="Tiêu chí chấm dòng ${i + 1}..." />
+                </div>
+                <div class="field" style="width:90px;">
+                  <input type="number" step="0.05" min="0" data-rb-pts="${i}" value="${esc(r.points ?? 0)}" />
+                </div>
+                <button class="btn btn-sm btn-danger" data-rb-del="${i}" title="Xóa dòng tiêu chí">✕</button>
+              </div>
+            `).join("") || `<div class="hint">Chưa có tiêu chí chấm nào. Hãy bấm "+ Thêm dòng tiêu chí".</div>`;
+
+            wrap.querySelectorAll("[data-rb-crit]").forEach(inp => {
+              inp.addEventListener("input", () => {
+                q.data.rubric_steps[Number(inp.dataset.rbCrit)].criteria = inp.value;
+                touchAndSave();
+              });
+            });
+            wrap.querySelectorAll("[data-rb-pts]").forEach(inp => {
+              inp.addEventListener("input", () => {
+                q.data.rubric_steps[Number(inp.dataset.rbPts)].points = parseFloat(inp.value) || 0;
+                const newSum = q.data.rubric_steps.reduce((s, r) => s + (Number(r.points) || 0), 0);
+                const ok = Math.abs(newSum - (Number(q.points) || 0)) <= 0.001;
+                const b = document.getElementById("rubricSumBadge");
+                if (b) {
+                  b.className = "badge " + (ok ? "badge-ok" : "badge-warn");
+                  b.textContent = `Tổng rubric: ${newSum.toFixed(2)} / ${Number(q.points || 0).toFixed(2)} đ`;
+                }
+                touchAndSave();
+              });
+            });
+            wrap.querySelectorAll("[data-rb-del]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                q.data.rubric_steps.splice(Number(btn.dataset.rbDel), 1);
+                q.data.rubric_steps.forEach((s, idx) => { s.step = idx + 1; });
+                renderRubric();
+                touchAndSave();
+              });
+            });
+          };
+
+          box.innerHTML = `
+            <div class="inline-row" style="justify-content:space-between; margin-bottom:8px;">
+              <div class="sec-label" style="margin:0;">Phần IV — Tự luận & Barem từng dòng (rubric_steps)</div>
+              <div class="inline-row">
+                <span id="rubricSumBadge" class="badge badge-ok"></span>
+                <button class="btn btn-sm btn-primary" id="btnAddRubricStep">+ Thêm dòng tiêu chí</button>
+              </div>
+            </div>
+            <div id="rubricContainer"></div>
+            <div class="grid grid-4" style="margin-top:10px;">
+              <div class="field" style="grid-column: span 3;">
+                <label for="es_sample">Đáp án mẫu / Gợi ý định hướng</label>
+                <textarea id="es_sample" style="min-height:70px;">${esc(q.data.sample_answer || "")}</textarea>
+              </div>
+              <div class="field">
+                <label for="es_words">Giới hạn số từ</label>
+                <input type="number" step="10" min="20" id="es_words" value="${esc(q.data.word_limit ?? 200)}" />
+              </div>
+            </div>
+          `;
+          renderRubric();
+          document.getElementById("btnAddRubricStep").addEventListener("click", () => {
+            q.data.rubric_steps.push({ step: q.data.rubric_steps.length + 1, criteria: "", points: 0.5 });
+            renderRubric();
+            touchAndSave();
+          });
+          document.getElementById("es_sample").addEventListener("input", e => { q.data.sample_answer = e.target.value; touchAndSave(); });
+          document.getElementById("es_words").addEventListener("input", e => { q.data.word_limit = parseInt(e.target.value, 10) || 200; touchAndSave(); });
+        }
+      }
+
+      function renderMediaEditor(q) {
+        const list = document.getElementById("ed_media_list");
+        const arr = Array.isArray(q.media) ? q.media : [];
+        if (arr.length === 0) {
+          list.innerHTML = `<span class="hint">Chưa có ảnh đính kèm.</span>`;
+          return;
+        }
+        list.innerHTML = arr.map((m, i) => `
+          <div class="media-card">
+            <img src="${esc(m.data)}" alt="${esc(m.alt || "Ảnh đính kèm")}" />
+            <div class="field" style="margin-bottom:6px;">
+              <input type="text" data-med-alt="${i}" value="${esc(m.alt || "")}" placeholder="Mô tả ảnh (alt)" />
+            </div>
+            <div class="inline-row" style="justify-content:space-between;">
+              <span class="hint">${formatBytes(Math.round((m.data || "").length * 0.75))}</span>
+              <button class="btn btn-sm btn-danger" data-med-del="${i}">Xóa</button>
+            </div>
+          </div>
+        `).join("");
+        list.querySelectorAll("[data-med-alt]").forEach(inp => {
+          inp.addEventListener("input", () => {
+            q.media[Number(inp.dataset.medAlt)].alt = inp.value;
+            touchAndSave();
+          });
+        });
+        list.querySelectorAll("[data-med-del]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            q.media.splice(Number(btn.dataset.medDel), 1);
+            renderMediaEditor(q);
+            syncQuestionListItemUI(q);
+            touchAndSave();
+          });
+        });
+      }
+
+      /* ============ META TAB ============ */
+      function renderMetaTab() {
+        const m = state.pkg.meta;
+        const c = state.pkg.exam_config;
+        document.getElementById("meta_schema_version").value = state.pkg.schema_version || "eco-json/1.0";
+        document.getElementById("meta_package_id").value = state.pkg.package_id || "";
+        document.getElementById("meta_source_app").value = state.pkg.source_app || "eco_json_studio";
+        document.getElementById("meta_thoi_luong_phut").value = m.thoi_luong_phut ?? 45;
+        document.getElementById("meta_mon").value = m.mon || "";
+        document.getElementById("meta_khoi").value = String(m.khoi || 9);
+        document.getElementById("meta_hoc_ky").value = String(m.hoc_ky || 1);
+        document.getElementById("meta_bai_hoc_id").value = m.bai_hoc_id || "";
+        document.getElementById("meta_bo_sach").value = m.bo_sach || "";
+        document.getElementById("meta_chu_de").value = m.chu_de || "";
+        document.getElementById("meta_ten_bai").value = m.ten_bai || "";
+        document.getElementById("meta_ten_bai_en").value = m.ten_bai_en || "";
+
+        document.getElementById("cfg_school_name").value = c.school_name || "";
+        document.getElementById("cfg_tieu_de_de").value = c.tieu_de_de || "";
+        document.getElementById("cfg_ma_de").value = c.ma_de || "MAIN";
+        document.getElementById("cfg_backup_pair_id").value = c.backup_pair_id || "BACKUP";
+        document.getElementById("cfg_thoi_gian").value = c.thoi_gian_lam_bai_phut ?? 45;
+        document.getElementById("cfg_pts_p1").value = c.cau_truc_phan.phan_1_mcq?.diem_mac_dinh_moi_cau ?? 0.25;
+        document.getElementById("cfg_pts_p2").value = c.cau_truc_phan.phan_2_tf4?.diem_mac_dinh_moi_cau ?? 1.0;
+        document.getElementById("cfg_pts_p3").value = c.cau_truc_phan.phan_3_short?.diem_mac_dinh_moi_cau ?? 0.5;
+        document.getElementById("cfg_pts_p4").value = c.cau_truc_phan.phan_4_essay?.diem_mac_dinh_moi_cau ?? 2.0;
+        document.getElementById("cfg_guidelines").value = (c.huong_dan_cham_tong_quat || []).join("\n");
+
+        renderYccdList();
+        renderClilList();
+      }
+
+      function renderYccdList() {
+        const box = document.getElementById("yccdList");
+        const arr = state.pkg.meta.yccd;
+        if (arr.length === 0) {
+          box.innerHTML = `<div class="hint">Chưa có YCCĐ nào.</div>`;
+          return;
+        }
+        box.innerHTML = arr.map((y, i) => `
+          <div class="sub-item">
+            <div class="inline-row" style="justify-content:space-between; margin-bottom:6px;">
+              <input type="text" class="mono" data-yccd-f="ma" data-i="${i}" value="${esc(y.ma)}" style="max-width:210px; padding:4px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface);" placeholder="Mã YCCĐ" />
+              <div class="inline-row">
+                <select data-yccd-f="muc_do_chinh" data-i="${i}" style="padding:4px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface);">
+                  <option value="nhan_biet" ${y.muc_do_chinh === "nhan_biet" ? "selected" : ""}>Nhận biết</option>
+                  <option value="thong_hieu" ${y.muc_do_chinh === "thong_hieu" ? "selected" : ""}>Thông hiểu</option>
+                  <option value="van_dung" ${y.muc_do_chinh === "van_dung" ? "selected" : ""}>Vận dụng</option>
+                </select>
+                <button class="btn btn-sm btn-danger" data-yccd-del="${i}">Xóa</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:6px;">
+              <input type="text" data-yccd-f="mo_ta" data-i="${i}" value="${esc(y.mo_ta)}" placeholder="Mô tả Yêu cầu cần đạt (Tiếng Việt)" />
+            </div>
+            <div class="field">
+              <input type="text" data-yccd-f="mo_ta_en" data-i="${i}" value="${esc(y.mo_ta_en || "")}" placeholder="Tiếng Anh (tùy chọn)" />
+            </div>
+          </div>
+        `).join("");
+
+        box.querySelectorAll("[data-yccd-f]").forEach(inp => {
+          const ev = inp.tagName === "SELECT" ? "change" : "input";
+          inp.addEventListener(ev, () => {
+            const idx = Number(inp.dataset.i);
+            arr[idx][inp.dataset.yccdF] = inp.value;
+            touchAndSave();
+          });
+        });
+        box.querySelectorAll("[data-yccd-del]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            arr.splice(Number(btn.dataset.yccdDel), 1);
+            renderYccdList();
+            const q = getSelectedQuestion();
+            if (q) populateYccdSelect(document.getElementById("ed_yccd_ma"), q.yccd_ma);
+            touchAndSave();
+          });
+        });
+      }
+
+      function renderClilList() {
+        const box = document.getElementById("clilList");
+        const arr = state.pkg.meta.clil_terms;
+        if (arr.length === 0) {
+          box.innerHTML = `<div class="hint">Chưa có từ khóa song ngữ nào.</div>`;
+          return;
+        }
+        box.innerHTML = arr.map((t, i) => `
+          <div class="sub-item">
+            <div class="grid grid-2" style="gap:8px; margin-bottom:6px;">
+              <div class="field"><input type="text" data-clil-f="term_vi" data-i="${i}" value="${esc(t.term_vi)}" placeholder="Thuật ngữ Tiếng Việt" /></div>
+              <div class="inline-row" style="flex-wrap:nowrap;">
+                <div class="field" style="flex:1;"><input type="text" data-clil-f="term_en" data-i="${i}" value="${esc(t.term_en)}" placeholder="English term" /></div>
+                <button class="btn btn-sm btn-danger" data-clil-del="${i}">✕</button>
+              </div>
+            </div>
+            <div class="field"><input type="text" data-clil-f="definition_vi" data-i="${i}" value="${esc(t.definition_vi || "")}" placeholder="Giải nghĩa ngắn..." /></div>
+          </div>
+        `).join("");
+
+        box.querySelectorAll("[data-clil-f]").forEach(inp => {
+          inp.addEventListener("input", () => {
+            arr[Number(inp.dataset.i)][inp.dataset.clilF] = inp.value;
+            touchAndSave();
+          });
+        });
+        box.querySelectorAll("[data-clil-del]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            arr.splice(Number(btn.dataset.clilDel), 1);
+            renderClilList();
+            touchAndSave();
+          });
+        });
+      }
+
+      /* ============ VALIDATOR TAB ============ */
+      function renderValidatorTab() {
+        const res = EcoAdapter.validate(state.pkg);
+        document.getElementById("valSummary").innerHTML = `
+          <span class="badge ${res.valid ? "badge-ok" : "badge-err"}">${res.valid ? "Cấu trúc hợp lệ" : "Có lỗi cần sửa"}</span>
+          <span class="badge badge-err">Lỗi: ${res.errors.length}</span>
+          <span class="badge badge-warn">Cảnh báo / Lưu ý: ${res.warnings.length}</span>
+          <span class="badge badge-blue">Tổng điểm đề: ${(res.totalPts || 0).toFixed(2)} đ</span>
+        `;
+
+        document.getElementById("valErrors").innerHTML = res.errors.length
+          ? res.errors.map(e => `<div class="val-item val-err"><strong>✕ Lỗi:</strong> <span>${esc(e)}</span></div>`).join("")
+          : `<div class="val-item val-ok"><strong>✓</strong> <span>Không phát hiện lỗi nghiêm trọng nào theo chuẩn Eco-JSON v1.0.</span></div>`;
+
+        document.getElementById("valWarnings").innerHTML = res.warnings
+          .map(w => `<div class="val-item val-warn"><strong>! Lưu ý:</strong> <span>${esc(w)}</span></div>`).join("");
+
+        // Split 7991 preview
+        const sp = EcoAdapter.splitFor7991(state.pkg);
+        const renderPart = (title, arr) => {
+          const pts = arr.reduce((s, q) => s + (Number(q.points) || 0), 0).toFixed(2);
+          return `
+            <div class="part-preview">
+              <h4><span>${esc(title)}</span> <span class="badge badge-muted">${arr.length} câu • ${pts} đ</span></h4>
+              ${arr.length === 0 ? `<div class="hint">Trống</div>` : arr.map((q, idx) => {
+                let extra = "";
+                if (q.type === "mcq") {
+                  extra = `<div class="hint">Đáp án đúng: <strong>${esc(q.data?.answer_key || "?")}</strong> (${(q.data?.options || []).length} phương án)</div>`;
+                } else if (q.type === "true_false_group") {
+                  const keyLine = (q.data?.statements || []).map(s => `${s.key}: ${s.is_true ? "Đ" : "S"}`).join(" | ");
+                  extra = `<div class="hint">Đáp án: <strong>${esc(keyLine)}</strong></div>`;
+                } else if (q.type === "short_answer") {
+                  extra = `<div class="hint">Chấp nhận: <strong>${esc((q.data?.accepted_answers || []).join(" / "))}</strong></div>`;
+                } else if (q.type === "essay") {
+                  extra = (q.data?.rubric_steps || []).map((r, ri) =>
+                    `<div class="rubric-line">Ý ${ri + 1} (${r.points}đ): ${esc(r.criteria)}</div>`
+                  ).join("");
+                }
+                return `<div class="preview-q"><strong>Câu ${idx + 1} [${esc(q.id)}]:</strong> ${esc(q.prompt)}${extra}</div>`;
+              }).join("")}
+            </div>
+          `;
+        };
+        document.getElementById("valSplitPreview").innerHTML =
+          renderPart("Phần I — Nhiều lựa chọn (MCQ)", sp.phan1) +
+          renderPart("Phần II — Đúng/Sai 4 ý", sp.phan2) +
+          renderPart("Phần III — Trả lời ngắn", sp.phan3) +
+          renderPart("Phần IV — Tự luận", sp.phan4);
+
+        // Arena Game preview
+        const arena = EcoAdapter.forArenaGame(state.pkg);
+        const totalXp = arena.reduce((s, q) => s + (Number(q.xp) || 0), 0);
+        const totalSec = arena.reduce((s, q) => s + (Number(q.time_limit_sec) || 0), 0);
+        const excluded = state.pkg.questions.length - arena.length;
+        document.getElementById("valArenaPreview").innerHTML = `
+          <div class="inline-row" style="margin-bottom:8px;">
+            <span class="badge badge-teal">${arena.length} câu chơi được</span>
+            <span class="badge badge-purple">${totalXp} tổng XP</span>
+            <span class="badge badge-muted">~${Math.ceil(totalSec / 60)} phút</span>
+            ${excluded > 0 ? `<span class="badge badge-warn">Đã lọc bỏ ${excluded} câu</span>` : ""}
+          </div>
+          ${arena.length === 0
+            ? `<div class="hint">Không có câu hỏi chấm tự động nào được bật "Cho phép đưa vào Đấu Trường".</div>`
+            : `<ul style="margin:6px 0 0 18px; padding:0; font-size:12.5px;">${arena.map(q =>
+                `<li style="margin-bottom:4px;"><span class="mono">${esc(q.id)}</span> (${esc(TYPE_META[q.type]?.label || q.type)}) — ${q.xp || 0} XP • ${q.time_limit_sec || 0}s</li>`
+              ).join("")}</ul>`}
+        `;
+
+        // Student package safety check
+        const stu = EcoAdapter.toStudentPackage(state.pkg, { includeEssayPrompts: false, stripAnswerKeys: false, stripExplanation: true });
+        const fullSize = JSON.stringify(state.pkg).length;
+        const stuSize = JSON.stringify(stu).length;
+        const strippedOk =
+          stu.results_log.length === 0 &&
+          Object.keys(stu.legacy_extras || {}).length === 0 &&
+          !stu.exam_config?.huong_dan_cham_tong_quat &&
+          stu.questions.every(q => !(q.data && (q.data.rubric_steps || q.data.sample_answer)));
+
+        document.getElementById("valStudentCheck").innerHTML = `
+          <div class="val-item ${strippedOk ? "val-ok" : "val-err"}">
+            <strong>${strippedOk ? "✓ An toàn" : "✕ Cần kiểm tra"}:</strong>
+            <span>Gói giáo viên: ${formatBytes(fullSize)} → Gói học sinh mặc định: ${formatBytes(stuSize)} (${stu.questions.length} câu).
+            Đã loại bỏ results_log, legacy_extras, hướng dẫn chấm tổng quát và barem tự luận.</span>
+          </div>
+        `;
+
+        // Results log table
+        const logs = state.pkg.results_log || [];
+        const logBox = document.getElementById("valLogTable");
+        if (logs.length === 0) {
+          logBox.innerHTML = `<div class="hint">Mảng results_log hiện đang rỗng. Khi học sinh làm bài trên Đấu Trường Tri Thức Số, kết quả sẽ ghi vào đây để phản hồi về EduCLIL 5512.</div>`;
+        } else {
+          logBox.innerHTML = `
+            <table>
+              <thead><tr><th>Lớp</th><th>Nguồn</th><th>Mã YCCĐ</th><th>Tỷ lệ đúng</th><th>Ngày</th></tr></thead>
+              <tbody>
+                ${logs.map(l => `
+                  <tr>
+                    <td>${esc(l.lop)}</td>
+                    <td class="mono">${esc(l.nguon)}</td>
+                    <td class="mono">${esc(l.yccd_ma)}</td>
+                    <td><span class="badge ${(l.ty_le_dung || 0) >= 0.7 ? "badge-ok" : "badge-warn"}">${Math.round((l.ty_le_dung || 0) * 100)}%</span></td>
+                    <td>${esc(l.ngay)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `;
+        }
+      }
+
+      /* ============ RAW JSON TAB ============ */
+      function renderRawTab() {
+        document.getElementById("rawError").classList.add("hidden");
+        const isStu = state.rawMode === "student";
+        document.getElementById("rawModeFull").className = "btn btn-sm " + (!isStu ? "btn-primary" : "");
+        document.getElementById("rawModeStudent").className = "btn btn-sm " + (isStu ? "btn-primary" : "");
+        document.getElementById("btnApplyRaw").disabled = isStu;
+        document.getElementById("rawTextarea").readOnly = isStu;
+        const data = isStu ? EcoAdapter.toStudentPackage(state.pkg) : state.pkg;
+        document.getElementById("rawTextarea").value = JSON.stringify(data, null, 2);
+      }
+
+      /* ============ ACTIONS ============ */
+      function addQuestion(type) {
+        const defaults = {
+          mcq: {
+            phan: 1,
+            points: Number(state.pkg.exam_config.cau_truc_phan.phan_1_mcq?.diem_mac_dinh_moi_cau ?? 0.25),
+            xp: 10,
+            time_limit_sec: 30,
+            shuffle: true,
+            allow_in_quick_game: true,
+            data: {
+              options: ["A", "B", "C", "D"].map(k => ({ key: k, text: "", text_en: "" })),
+              answer_key: "A"
+            }
+          },
+          true_false_group: {
+            phan: 2,
+            points: Number(state.pkg.exam_config.cau_truc_phan.phan_2_tf4?.diem_mac_dinh_moi_cau ?? 1.0),
+            xp: 30,
+            time_limit_sec: 90,
+            shuffle: false,
+            allow_in_quick_game: true,
+            data: {
+              statements: ["a", "b", "c", "d"].map(k => ({
+                key: k,
+                text: "",
+                is_true: true,
+                level: "thong_hieu",
+                yccd_ma: state.pkg.meta.yccd[0]?.ma || ""
+              })),
+              scoring_rule: {
+                mode: "progressive_4",
+                points_by_correct_count: { "0": 0, "1": 0.1, "2": 0.25, "3": 0.5, "4": 1.0 }
+              }
+            }
+          },
+          short_answer: {
+            phan: 3,
+            points: Number(state.pkg.exam_config.cau_truc_phan.phan_3_short?.diem_mac_dinh_moi_cau ?? 0.5),
+            xp: 20,
+            time_limit_sec: 45,
+            shuffle: true,
+            allow_in_quick_game: true,
+            data: {
+              accepted_answers: [""],
+              match_mode: "exact_normalized",
+              numeric_tolerance: 0,
+              unit: "",
+              case_sensitive: false
+            }
+          },
+          essay: {
+            phan: 4,
+            points: Number(state.pkg.exam_config.cau_truc_phan.phan_4_essay?.diem_mac_dinh_moi_cau ?? 2.0),
+            xp: 0,
+            time_limit_sec: 480,
+            shuffle: false,
+            allow_in_quick_game: false,
+            data: {
+              sample_answer: "",
+              rubric_steps: [{ step: 1, criteria: "", points: Number(state.pkg.exam_config.cau_truc_phan.phan_4_essay?.diem_mac_dinh_moi_cau ?? 2.0) }],
+              word_limit: 200
+            }
+          }
+        };
+
+        const d = defaults[type];
+        const q = {
+          id: nextQuestionId(),
+          bai_hoc_id: state.pkg.meta.bai_hoc_id || "",
+          yccd_ma: state.pkg.meta.yccd[0]?.ma || "",
+          phan: d.phan,
+          type,
+          level: type === "essay" ? "van_dung" : "nhan_biet",
+          points: d.points,
+          xp: d.xp,
+          time_limit_sec: d.time_limit_sec,
+          shuffle: d.shuffle,
+          allow_in_quick_game: d.allow_in_quick_game,
+          prompt: "",
+          prompt_en: "",
+          media: [],
+          tags: ["de_chinh"],
+          explanation: "",
+          data: d.data
+        };
+        state.pkg.questions.push(q);
+        state.selectedId = q.id;
+        renderQuestionList();
+        renderEditor();
+        touchAndSave(true);
+        showToast(`Đã thêm ${q.id} (${TYPE_META[type].label})`);
+      }
+
+      function importJSONText(text, sourceName = "tệp") {
+        try {
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            throw new Error("Tệp JSON phải là một đối tượng (bắt đầu bằng dấu '{').");
+          }
+          state.pkg = ensureStructure(parsed);
+          state.selectedId = state.pkg.questions[0]?.id || null;
+          renderAll();
+          touchAndSave(true);
+          const res = EcoAdapter.validate(state.pkg);
+          if (res.valid) {
+            showToast(`Đã nhập ${sourceName}: ${state.pkg.questions.length} câu hỏi (Hợp lệ).`);
+          } else {
+            showToast(`Đã nhập ${sourceName} nhưng có ${res.errors.length} lỗi — xem Tab 3 để kiểm tra!`, "err");
+          }
+        } catch (e) {
+          showToast("Lỗi đọc JSON: " + e.message, "err");
+        }
+      }
+
+      function updateBridgeCheckbox(qId, key, checked) {
+        const arr = state.pkg.lesson_bridge.activities[key];
+        const idx = arr.indexOf(qId);
+        if (checked && idx === -1) arr.push(qId);
+        if (!checked && idx !== -1) arr.splice(idx, 1);
+      }
+
+      function renameQuestionInBridge(oldId, newId) {
+        const acts = state.pkg.lesson_bridge.activities;
+        Object.keys(acts).forEach(k => {
+          acts[k] = acts[k].map(x => (x === oldId ? newId : x));
+        });
+      }
+
+      function removeQuestionFromBridge(id) {
+        const acts = state.pkg.lesson_bridge.activities;
+        Object.keys(acts).forEach(k => {
+          acts[k] = acts[k].filter(x => x !== id);
+        });
+      }
+
+      /* ============ STUDENT MODAL ============ */
+      function refreshStudentModal() {
+        const opts = {
+          includeEssayPrompts: document.getElementById("optIncludeEssayPrompt").checked,
+          stripAnswerKeys: document.getElementById("optStripAnswers").checked,
+          stripExplanation: document.getElementById("optStripExplanation").checked
+        };
+        const stu = EcoAdapter.toStudentPackage(state.pkg, opts);
+        const json = JSON.stringify(stu, null, 2);
+        document.getElementById("studentModalPreview").value = json;
+        document.getElementById("studentModalStats").innerHTML = `
+          <span class="badge badge-teal">${stu.questions.length} / ${state.pkg.questions.length} câu</span>
+          <span class="badge badge-muted">Dung lượng: ${formatBytes(json.length)}</span>
+          <span class="badge ${opts.stripAnswerKeys ? "badge-ok" : "badge-warn"}">
+            ${opts.stripAnswerKeys ? "Đã ẩn đáp án" : "Giữ đáp án để trình duyệt tự chấm offline"}
+          </span>
+        `;
+      }
+
+      /* ============ BIND EVENTS ============ */
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.tab;
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + target));
+            if (target === "validator") renderValidatorTab();
+            if (target === "raw") renderRawTab();
+            if (target === "meta") renderMetaTab();
+            if (target === "questions") { renderQuestionList(); renderEditor(); }
+          });
+        });
+
+        // Theme toggle
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("btnTheme").addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", cur);
+          try { localStorage.setItem(THEME_KEY, cur); } catch (_) {}
+        });
+
+        // Top toolbar
+        document.getElementById("btnNew").addEventListener("click", () => {
+          if (!confirm("Tạo gói Eco-JSON mới trống? (Hãy xuất tệp hiện tại nếu bạn chưa sao lưu.)")) return;
+          state.pkg = createBlankPackage();
+          state.selectedId = null;
+          renderAll();
+          touchAndSave(true);
+          showToast("Đã tạo gói Eco-JSON trống mới.");
+        });
+
+        document.getElementById("btnLoadSample").addEventListener("click", () => {
+          if (!confirm("Nạp lại gói mẫu Tin học 9 (Bài 2: Thông tin trong giải quyết vấn đề)?")) return;
+          state.pkg = createSamplePackage();
+          state.selectedId = state.pkg.questions[0]?.id || null;
+          renderAll();
+          touchAndSave(true);
+          showToast("Đã nạp gói mẫu Tin học 9.");
+        });
+
+        document.getElementById("btnImport").addEventListener("click", () => {
+          document.getElementById("fileInput").click();
+        });
+        document.getElementById("fileInput").addEventListener("change", e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => importJSONText(reader.result, file.name);
+          reader.readAsText(file, "utf-8");
+          e.target.value = "";
+        });
+
+        // Drag & drop JSON
+        let dragCounter = 0;
+        window.addEventListener("dragenter", e => {
+          e.preventDefault();
+          dragCounter++;
+          document.getElementById("dropOverlay").classList.add("show");
+        });
+        window.addEventListener("dragover", e => e.preventDefault());
+        window.addEventListener("dragleave", () => {
+          dragCounter = Math.max(0, dragCounter - 1);
+          if (dragCounter === 0) document.getElementById("dropOverlay").classList.remove("show");
+        });
+        window.addEventListener("drop", e => {
+          e.preventDefault();
+          dragCounter = 0;
+          document.getElementById("dropOverlay").classList.remove("show");
+          const file = e.dataTransfer?.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => importJSONText(reader.result, file.name);
+          reader.readAsText(file, "utf-8");
+        });
+
+        document.getElementById("btnExportFull").addEventListener("click", () => {
+          touchAndSave(true);
+          const fn = `${safeFilename(state.pkg.meta.bai_hoc_id, "eco_package")}.eco.json`;
+          downloadJson(state.pkg, fn);
+          showToast(`Đã tải xuống ${fn}`);
+        });
+
+        // Student modal
+        document.getElementById("btnExportStudent").addEventListener("click", () => {
+          refreshStudentModal();
+          document.getElementById("studentModal").classList.add("open");
+        });
+        document.getElementById("btnCloseStudentModal").addEventListener("click", () => {
+          document.getElementById("studentModal").classList.remove("open");
+        });
+        ["optIncludeEssayPrompt", "optStripAnswers", "optStripExplanation"].forEach(id => {
+          document.getElementById(id).addEventListener("change", refreshStudentModal);
+        });
+        document.getElementById("btnCopyStudentModal").addEventListener("click", () => {
+          const val = document.getElementById("studentModalPreview").value;
+          navigator.clipboard?.writeText(val).then(() => showToast("Đã sao chép JSON gói học sinh.")).catch(() => showToast("Không sao chép tự động được — hãy chọn và Ctrl+C.", "err"));
+        });
+        document.getElementById("btnConfirmDownloadStudent").addEventListener("click", () => {
+          const opts = {
+            includeEssayPrompts: document.getElementById("optIncludeEssayPrompt").checked,
+            stripAnswerKeys: document.getElementById("optStripAnswers").checked,
+            stripExplanation: document.getElementById("optStripExplanation").checked
+          };
+          const fn = `${safeFilename(state.pkg.meta.bai_hoc_id, "eco_package")}.student.json`;
+          downloadJson(EcoAdapter.toStudentPackage(state.pkg, opts), fn);
+          showToast(`Đã tải xuống ${fn}`);
+          document.getElementById("studentModal").classList.remove("open");
+        });
+
+        // Questions add & filter
+        document.getElementById("btnAddMcq").addEventListener("click", () => addQuestion("mcq"));
+        document.getElementById("btnAddTf4").addEventListener("click", () => addQuestion("true_false_group"));
+        document.getElementById("btnAddShort").addEventListener("click", () => addQuestion("short_answer"));
+        document.getElementById("btnAddEssay").addEventListener("click", () => addQuestion("essay"));
+
+        ["qFilterType", "qFilterLevel", "qSearch"].forEach(id => {
+          const ev = id === "qSearch" ? "input" : "change";
+          document.getElementById(id).addEventListener(ev, renderQuestionList);
+        });
+
+        // Question common editor bindings (no full re-render on typing!)
+        document.getElementById("ed_id").addEventListener("change", e => {
+          const q = getSelectedQuestion();
+          if (!q) return;
+          const newId = e.target.value.trim();
+          if (!newId) { e.target.value = q.id; return; }
+          const oldId = q.id;
+          q.id = newId;
+          state.selectedId = newId;
+          renameQuestionInBridge(oldId, newId);
+          document.getElementById("editorTitle").textContent = `${q.id} — ${TYPE_META[q.type]?.label || q.type}`;
+          renderQuestionList();
+          touchAndSave(true);
+        });
+        document.getElementById("ed_yccd_ma").addEventListener("change", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.yccd_ma = e.target.value; syncQuestionListItemUI(q); touchAndSave();
+        });
+        document.getElementById("ed_level").addEventListener("change", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.level = e.target.value; syncQuestionListItemUI(q); touchAndSave();
+        });
+        document.getElementById("ed_points").addEventListener("input", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.points = parseFloat(e.target.value) || 0;
+          syncQuestionListItemUI(q);
+          if (q.type === "essay") {
+            const sum = (q.data.rubric_steps || []).reduce((s, r) => s + (Number(r.points) || 0), 0);
+            const b = document.getElementById("rubricSumBadge");
+            if (b) {
+              const ok = Math.abs(sum - q.points) <= 0.001;
+              b.className = "badge " + (ok ? "badge-ok" : "badge-warn");
+              b.textContent = `Tổng rubric: ${sum.toFixed(2)} / ${q.points.toFixed(2)} đ`;
+            }
+          }
+          touchAndSave();
+        });
+        document.getElementById("ed_xp").addEventListener("input", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.xp = parseInt(e.target.value, 10) || 0; syncQuestionListItemUI(q); touchAndSave();
+        });
+        document.getElementById("ed_time_limit_sec").addEventListener("input", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.time_limit_sec = parseInt(e.target.value, 10) || 30; touchAndSave();
+        });
+        document.getElementById("ed_tags").addEventListener("input", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.tags = e.target.value.split(",").map(s => s.trim()).filter(Boolean); touchAndSave();
+        });
+        document.getElementById("ed_shuffle").addEventListener("change", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.shuffle = e.target.checked; touchAndSave();
+        });
+        document.getElementById("ed_quick_game").addEventListener("change", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.allow_in_quick_game = e.target.checked; touchAndSave();
+        });
+        document.getElementById("ed_prompt").addEventListener("input", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.prompt = e.target.value; syncQuestionListItemUI(q); touchAndSave();
+        });
+        document.getElementById("ed_prompt_en").addEventListener("input", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.prompt_en = e.target.value; touchAndSave();
+        });
+        document.getElementById("ed_explanation").addEventListener("input", e => {
+          const q = getSelectedQuestion(); if (!q) return;
+          q.explanation = e.target.value; touchAndSave();
+        });
+
+        [
+          ["ed_br_kd", "khoi_dong_ids"],
+          ["ed_br_ht", "hinh_thanh_ids"],
+          ["ed_br_lt", "luyen_tap_ids"],
+          ["ed_br_vd", "van_dung_ids"]
+        ].forEach(([id, key]) => {
+          document.getElementById(id).addEventListener("change", e => {
+            const q = getSelectedQuestion(); if (!q) return;
+            updateBridgeCheckbox(q.id, key, e.target.checked);
+            touchAndSave();
+          });
+        });
+
+        // Media upload
+        document.getElementById("ed_btn_add_media").addEventListener("click", () => {
+          document.getElementById("ed_media_input").click();
+        });
+        document.getElementById("ed_media_input").addEventListener("change", e => {
+          const q = getSelectedQuestion();
+          const file = e.target.files?.[0];
+          if (!q || !file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (!Array.isArray(q.media)) q.media = [];
+            q.media.push({ kind: "image", mime: file.type || "image/png", alt: file.name.replace(/\.[^.]+$/, ""), data: reader.result });
+            renderMediaEditor(q);
+            syncQuestionListItemUI(q);
+            touchAndSave(true);
+            showToast("Đã nhúng ảnh base64 vào câu hỏi.");
+          };
+          reader.readAsDataURL(file);
+          e.target.value = "";
+        });
+
+        // Question actions
+        document.getElementById("btnSaveQ").addEventListener("click", () => {
+          touchAndSave(true);
+          const res = EcoAdapter.validate(state.pkg);
+          showToast(res.valid ? "Đã lưu & kiểm tra: Hợp lệ!" : `Đã lưu (còn ${res.errors.length} lỗi ở Tab 3).`, res.valid ? "ok" : "err");
+        });
+        document.getElementById("btnDuplicateQ").addEventListener("click", () => {
+          const q = getSelectedQuestion(); if (!q) return;
+          const copy = deepClone(q);
+          copy.id = nextQuestionId();
+          state.pkg.questions.push(copy);
+          state.selectedId = copy.id;
+          renderQuestionList();
+          renderEditor();
+          touchAndSave(true);
+          showToast(`Đã nhân bản thành ${copy.id}`);
+        });
+        document.getElementById("btnDeleteQ").addEventListener("click", () => {
+          const q = getSelectedQuestion(); if (!q) return;
+          if (!confirm(`Xóa câu hỏi ${q.id}?`)) return;
+          const idx = state.pkg.questions.findIndex(x => x.id === q.id);
+          removeQuestionFromBridge(q.id);
+          state.pkg.questions.splice(idx, 1);
+          state.selectedId = state.pkg.questions[Math.min(idx, state.pkg.questions.length - 1)]?.id || null;
+          renderQuestionList();
+          renderEditor();
+          touchAndSave(true);
+          showToast(`Đã xóa ${q.id}`);
+        });
+        document.getElementById("btnMoveUpQ").addEventListener("click", () => {
+          const idx = state.pkg.questions.findIndex(x => x.id === state.selectedId);
+          if (idx <= 0) return;
+          [state.pkg.questions[idx - 1], state.pkg.questions[idx]] = [state.pkg.questions[idx], state.pkg.questions[idx - 1]];
+          renderQuestionList();
+          touchAndSave(true);
+        });
+        document.getElementById("btnMoveDownQ").addEventListener("click", () => {
+          const idx = state.pkg.questions.findIndex(x => x.id === state.selectedId);
+          if (idx === -1 || idx >= state.pkg.questions.length - 1) return;
+          [state.pkg.questions[idx + 1], state.pkg.questions[idx]] = [state.pkg.questions[idx], state.pkg.questions[idx + 1]];
+          renderQuestionList();
+          touchAndSave(true);
+        });
+
+        // Meta tab bindings
+        const bindMeta = (id, fn, ev = "input") => {
+          document.getElementById(id).addEventListener(ev, e => { fn(e.target.value); touchAndSave(); });
+        };
+        bindMeta("meta_package_id", v => state.pkg.package_id = v.trim());
+        bindMeta("meta_source_app", v => state.pkg.source_app = v, "change");
+        bindMeta("meta_thoi_luong_phut", v => state.pkg.meta.thoi_luong_phut = parseInt(v, 10) || 45);
+        bindMeta("meta_mon", v => state.pkg.meta.mon = v);
+        bindMeta("meta_khoi", v => state.pkg.meta.khoi = parseInt(v, 10) || 9, "change");
+        bindMeta("meta_hoc_ky", v => state.pkg.meta.hoc_ky = parseInt(v, 10) || 1, "change");
+        bindMeta("meta_bai_hoc_id", v => state.pkg.meta.bai_hoc_id = v.trim());
+        bindMeta("meta_bo_sach", v => state.pkg.meta.bo_sach = v);
+        bindMeta("meta_chu_de", v => state.pkg.meta.chu_de = v);
+        bindMeta("meta_ten_bai", v => state.pkg.meta.ten_bai = v);
+        bindMeta("meta_ten_bai_en", v => state.pkg.meta.ten_bai_en = v);
+
+        bindMeta("cfg_school_name", v => state.pkg.exam_config.school_name = v);
+        bindMeta("cfg_tieu_de_de", v => state.pkg.exam_config.tieu_de_de = v);
+        bindMeta("cfg_ma_de", v => state.pkg.exam_config.ma_de = v.trim());
+        bindMeta("cfg_backup_pair_id", v => state.pkg.exam_config.backup_pair_id = v.trim());
+        bindMeta("cfg_thoi_gian", v => state.pkg.exam_config.thoi_gian_lam_bai_phut = parseInt(v, 10) || 45);
+        bindMeta("cfg_pts_p1", v => state.pkg.exam_config.cau_truc_phan.phan_1_mcq.diem_mac_dinh_moi_cau = parseFloat(v) || 0.25);
+        bindMeta("cfg_pts_p2", v => state.pkg.exam_config.cau_truc_phan.phan_2_tf4.diem_mac_dinh_moi_cau = parseFloat(v) || 1.0);
+        bindMeta("cfg_pts_p3", v => state.pkg.exam_config.cau_truc_phan.phan_3_short.diem_mac_dinh_moi_cau = parseFloat(v) || 0.5);
+        bindMeta("cfg_pts_p4", v => state.pkg.exam_config.cau_truc_phan.phan_4_essay.diem_mac_dinh_moi_cau = parseFloat(v) || 2.0);
+        bindMeta("cfg_guidelines", v => state.pkg.exam_config.huong_dan_cham_tong_quat = v.split(/\r?\n/).map(s => s.trim()).filter(Boolean));
+
+        document.getElementById("btnSyncBaiHoc").addEventListener("click", () => {
+          const bid = state.pkg.meta.bai_hoc_id.trim();
+          state.pkg.questions.forEach(q => { q.bai_hoc_id = bid; });
+          touchAndSave(true);
+          showToast(`Đã áp bai_hoc_id "${bid}" cho ${state.pkg.questions.length} câu.`);
+        });
+
+        document.getElementById("btnAddYccd").addEventListener("click", () => {
+          const base = state.pkg.meta.bai_hoc_id || "BAI";
+          const next = state.pkg.meta.yccd.length + 1;
+          state.pkg.meta.yccd.push({ ma: `YCCD_${base}_${next}`, mo_ta: "", mo_ta_en: "", muc_do_chinh: "thong_hieu" });
+          renderYccdList();
+          touchAndSave();
+        });
+        document.getElementById("btnAddClil").addEventListener("click", () => {
+          state.pkg.meta.clil_terms.push({ term_vi: "", term_en: "", definition_vi: "" });
+          renderClilList();
+          touchAndSave();
+        });
+
+        // Validator tab
+        document.getElementById("btnRunValidate").addEventListener("click", () => {
+          renderValidatorTab();
+          updateHeaderBadge();
+          showToast("Đã chạy kiểm thử EcoAdapter.");
+        });
+        document.getElementById("btnSimulateLog").addEventListener("click", () => {
+          const y = state.pkg.meta.yccd[0]?.ma || "YCCD_1";
+          const grade = state.pkg.meta.khoi || 9;
+          state.pkg.results_log.push({
+            lop: `${grade}A1`,
+            nguon: "DauTruongTriThucSo (thử nghiệm)",
+            yccd_ma: y,
+            ty_le_dung: Number((0.45 + Math.random() * 0.45).toFixed(2)),
+            ngay: nowIsoLocal().slice(0, 10)
+          });
+          renderValidatorTab();
+          touchAndSave(true);
+          showToast("Đã thêm 1 dòng log thử nghiệm.");
+        });
+        document.getElementById("btnClearLogs").addEventListener("click", () => {
+          state.pkg.results_log = [];
+          renderValidatorTab();
+          touchAndSave(true);
+          showToast("Đã xóa toàn bộ results_log.");
+        });
+
+        // Raw tab
+        document.getElementById("rawModeFull").addEventListener("click", () => { state.rawMode = "full"; renderRawTab(); });
+        document.getElementById("rawModeStudent").addEventListener("click", () => { state.rawMode = "student"; renderRawTab(); });
+        document.getElementById("btnFormatRaw").addEventListener("click", () => {
+          const ta = document.getElementById("rawTextarea");
+          const err = document.getElementById("rawError");
+          try {
+            ta.value = JSON.stringify(JSON.parse(ta.value), null, 2);
+            err.classList.add("hidden");
+            showToast("Đã định dạng lại JSON.");
+          } catch (e) {
+            err.textContent = "Lỗi cú pháp JSON: " + e.message;
+            err.classList.remove("hidden");
+          }
+        });
+        document.getElementById("btnApplyRaw").addEventListener("click", () => {
+          if (state.rawMode !== "full") return;
+          const err = document.getElementById("rawError");
+          try {
+            const parsed = JSON.parse(document.getElementById("rawTextarea").value);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+              throw new Error("JSON phải là một đối tượng.");
+            }
+            err.classList.add("hidden");
+            state.pkg = ensureStructure(parsed);
+            state.selectedId = state.pkg.questions[0]?.id || null;
+            renderAll();
+            touchAndSave(true);
+            showToast("Đã áp dụng mã JSON vào trình soạn thảo.");
+          } catch (e) {
+            err.textContent = "Lỗi cú pháp JSON: " + e.message;
+            err.classList.remove("hidden");
+          }
+        });
+        document.getElementById("btnCopyRaw").addEventListener("click", () => {
+          const val = document.getElementById("rawTextarea").value;
+          navigator.clipboard?.writeText(val).then(() => showToast("Đã sao chép JSON.")).catch(() => showToast("Hãy bôi đen và nhấn Ctrl+C.", "err"));
+        });
+        document.getElementById("btnRawDownloadFull").addEventListener("click", () => {
+          downloadJson(state.pkg, `${safeFilename(state.pkg.meta.bai_hoc_id, "eco_package")}.eco.json`);
+        });
+        document.getElementById("btnRawDownloadStudent").addEventListener("click", () => {
+          downloadJson(EcoAdapter.toStudentPackage(state.pkg), `${safeFilename(state.pkg.meta.bai_hoc_id, "eco_package")}.student.json`);
+        });
+      }
+
+      /* ============ BOOTSTRAP ============ */
+      function init() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            state.pkg = ensureStructure(JSON.parse(saved));
+          }
+        } catch (_) {}
+        if (!state.pkg) {
+          state.pkg = createSamplePackage();
+        }
+        state.selectedId = state.pkg.questions[0]?.id || null;
+        bindEvents();
+        renderAll();
+        document.getElementById("saveStatus").textContent = "Đang dùng dữ liệu cục bộ (Offline)";
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
