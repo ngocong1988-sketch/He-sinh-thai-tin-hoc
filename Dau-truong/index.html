@@ -1,1 +1,3060 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đấu Trường Tri Thức Số - Kết Nối Tri Thức & GDPT 2018/2028</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 45%, #f5f3ff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-game {
+            font-family: 'Nunito', sans-serif;
+        }
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-3d-primary {
+            box-shadow: 0 5px 0 #3730a3;
+        }
+        .btn-3d-primary:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #3730a3;
+        }
+        .btn-3d-success {
+            box-shadow: 0 5px 0 #15803d;
+        }
+        .btn-3d-success:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #15803d;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3.2s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a5b4fc;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #818cf8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-indigo-100 animate-pop-in">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirm-title" class="text-xl font-bold text-center text-slate-800 mb-2">Xác nhận thao tác</h3>
+            <p id="confirm-message" class="text-slate-600 text-center text-sm mb-6">Bạn có chắc chắn muốn thực hiện hành động này?</p>
+            <div class="flex gap-3">
+                <button id="confirm-cancel-btn" class="flex-1 py-3 px-4 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Hủy bỏ</button>
+                <button id="confirm-ok-btn" class="flex-1 py-3 px-4 rounded-xl font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-lg shadow-rose-200 transition cursor-pointer">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="max-w-6xl mx-auto px-4 py-4 sm:py-6 flex flex-col min-h-screen">
+        
+        <!-- Top Navigation Bar -->
+        <header class="bg-white/95 backdrop-blur-md rounded-2xl shadow-sm border border-white/80 px-4 py-3 mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('home')">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-gamepad"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-game font-black text-lg sm:text-xl bg-gradient-to-r from-indigo-700 to-purple-700 bg-clip-text text-transparent leading-tight">
+                            ĐẤU TRƯỜNG TRI THỨC SỐ
+                        </h1>
+                        <span class="hidden md:inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-extrabold text-[10px] uppercase tracking-wider">KNTT • GDPT 2018/2028</span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium">Kết nối tri thức với cuộc sống • Học mà chơi</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="sound-toggle-btn" onclick="soundManager.toggleMute()" class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 flex items-center justify-center transition cursor-pointer" title="Bật/Tắt âm thanh">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+                
+                <button onclick="app.navigate('home')" id="nav-home" class="px-3 sm:px-4 py-2 rounded-xl font-bold text-sm transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="hidden sm:inline">Sảnh Chính</span>
+                </button>
+                <button onclick="app.navigate('studio')" id="nav-studio" class="px-3 sm:px-4 py-2 rounded-xl font-bold text-sm transition flex items-center gap-2 bg-white text-slate-700 hover:bg-purple-50 border border-slate-200 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
+                    <span>Kho Đề & AI Studio</span>
+                    <span id="badge-question-count" class="bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full font-extrabold">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW 1: HOME / SMART LOBBY -->
+        <main id="view-home" class="flex-1 flex flex-col justify-center">
+            <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-white p-6 sm:p-9 mb-6 relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-72 h-72 bg-purple-200/40 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-200/40 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 font-bold text-xs">
+                                <i class="fa-solid fa-book-bookmark"></i> SGK Kết nối tri thức với cuộc sống
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">
+                                <i class="fa-solid fa-award"></i> Chuẩn GDPT 2018 & Mở rộng 2028
+                            </span>
+                        </div>
+
+                        <h2 class="font-game font-black text-3xl sm:text-4xl lg:text-5xl text-slate-800 leading-tight">
+                            Chinh Phục Đấu Trường <span class="text-indigo-600">Tin Học Số!</span>
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            Hệ thống luyện tập tương tác chuẩn định hướng đánh giá mới (Công văn 7991): <strong>Trắc nghiệm</strong>, <strong>Đúng/Sai cụm 4 ý</strong>, <strong>Ghép cột trực quan</strong> và <strong>Xử lí tình huống</strong>.
+                        </p>
+
+                        <!-- Smart Filter Panel -->
+                        <div class="bg-slate-50/90 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3.5 shadow-inner">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Tên Người Chơi / Đội Thi</label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-user-astronaut absolute left-3.5 top-3 text-indigo-500"></i>
+                                        <input type="text" id="player-name-input" value="Chiến Binh Tri Thức" placeholder="Nhập tên của bạn..." class="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-semibold text-sm text-slate-800 bg-white">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Khối Lớp (SGK KNTT)</label>
+                                    <select id="play-filter-grade" onchange="lobby.updateFilterStats()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-bold text-sm text-slate-800 bg-white">
+                                        <option value="ALL">🎓 Tất cả các khối lớp</option>
+                                        <option value="Lớp 6">📘 Tin học Lớp 6 (KNTT)</option>
+                                        <option value="Lớp 7">📗 Tin học Lớp 7 (KNTT)</option>
+                                        <option value="Lớp 8">📙 Tin học Lớp 8 (KNTT)</option>
+                                        <option value="Lớp 9">📕 Tin học Lớp 9 (KNTT)</option>
+                                        <option value="Lớp 10-12">🎓 THPT (Lớp 10 - 12)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Chủ Đề / Mạch Kiến Thức</label>
+                                    <select id="play-filter-topic" onchange="lobby.updateFilterStats()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-semibold text-sm text-slate-800 bg-white">
+                                        <option value="ALL">📚 Tất cả Chủ đề (A → F)</option>
+                                        <option value="A">Chủ đề A: Máy tính & Xã hội tri thức</option>
+                                        <option value="B">Chủ đề B: Mạng máy tính & Internet</option>
+                                        <option value="C">Chủ đề C: Tổ chức lưu trữ, tìm kiếm & trao đổi TT</option>
+                                        <option value="D">Chủ đề D: Đạo đức, pháp luật & văn hóa số</option>
+                                        <option value="E">Chủ đề E: Ứng dụng tin học</option>
+                                        <option value="F">Chủ đề F: Giải quyết vấn đề với máy tính (Scratch)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Chế Độ Dạng Câu Hỏi</label>
+                                    <select id="play-filter-type" onchange="lobby.updateFilterStats()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-semibold text-sm text-slate-800 bg-white">
+                                        <option value="ALL">🎲 Hỗn hợp 4 dạng câu hỏi</option>
+                                        <option value="MCQ">🅰️ Chỉ Trắc nghiệm (A, B, C, D)</option>
+                                        <option value="TF">✅ Chỉ Đúng / Sai (Cụm 4 ý)</option>
+                                        <option value="MATCH">🔗 Chỉ Ghép câu / Nối cột</option>
+                                        <option value="SCENARIO">💡 Chỉ Xử lí tình huống</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Số Câu Mỗi Lượt</label>
+                                    <select id="play-filter-limit" onchange="lobby.updateFilterStats()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-bold text-sm text-slate-800 bg-white">
+                                        <option value="ALL" selected>♾️ Tất cả câu khớp bộ lọc</option>
+                                        <option value="5">⚡ 5 câu (Khởi động nhanh)</option>
+                                        <option value="10">🔥 10 câu (Tiêu chuẩn)</option>
+                                        <option value="15">🏆 15 câu (Thử thách)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-bold text-slate-600">
+                                <div class="flex items-center gap-3">
+                                    <span class="flex items-center gap-1"><i class="fa-solid fa-heart text-rose-500"></i> 3 Mạng</span>
+                                    <span class="flex items-center gap-1"><i class="fa-solid fa-bolt text-amber-500"></i> Nhân điểm Combo</span>
+                                </div>
+                                <span class="text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-lg">
+                                    Khớp bộ lọc: <strong id="lobby-matched-count">0</strong> câu hỏi
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 pt-1">
+                            <button onclick="game.start()" id="btn-start-game" class="btn-3d btn-3d-primary flex-1 sm:flex-none px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-game font-black text-base sm:text-lg flex items-center justify-center gap-2.5 cursor-pointer">
+                                <i class="fa-solid fa-play"></i>
+                                <span>BẮT ĐẦU CHINH PHỤC (<span id="btn-start-count">0</span>)</span>
+                            </button>
+                            <button onclick="app.navigate('studio')" class="btn-3d px-5 py-4 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-robot"></i>
+                                <span>Soạn Đề Gemini 3.5</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right 4-Format Cards Showcase -->
+                    <div class="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
+                        <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-5 rounded-2xl shadow-lg animate-float" style="animation-delay: 0s;">
+                            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-list-check"></i>
+                            </div>
+                            <h3 class="font-game font-extrabold text-lg">Trắc Nghiệm</h3>
+                            <p class="text-xs text-blue-100 mt-1">4 lựa chọn A, B, C, D bám sát SGK Kết nối tri thức.</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-5 rounded-2xl shadow-lg animate-float mt-4" style="animation-delay: 0.4s;">
+                            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-check-double"></i>
+                            </div>
+                            <h3 class="font-game font-extrabold text-lg">Đúng / Sai 4 Ý</h3>
+                            <p class="text-xs text-emerald-100 mt-1">Đánh giá từng mệnh đề a, b, c, d chuẩn Công văn 7991.</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white p-5 rounded-2xl shadow-lg animate-float" style="animation-delay: 0.8s;">
+                            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-link"></i>
+                            </div>
+                            <h3 class="font-game font-extrabold text-lg">Ghép Cột SVG</h3>
+                            <p class="text-xs text-amber-100 mt-1">Nối cặp khái niệm & thuật toán trực quan sinh động.</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-purple-500 to-pink-600 text-white p-5 rounded-2xl shadow-lg animate-float mt-4" style="animation-delay: 1.2s;">
+                            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <h3 class="font-game font-extrabold text-lg">Tình Huống</h3>
+                            <p class="text-xs text-purple-100 mt-1">An toàn số, bản quyền & giải quyết vấn đề thực tiễn.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Deck Info Banner -->
+            <div class="bg-white/90 backdrop-blur rounded-2xl p-4 border border-white flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                    </span>
+                    <div>
+                        <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Bộ Ngân Hàng Câu Hỏi Đang Nạp</span>
+                        <h4 id="current-deck-title" class="font-bold text-slate-800 text-sm sm:text-base">Tin học 6, 7, 8, 9 - Kết nối tri thức với cuộc sống (GDPT 2018)</h4>
+                    </div>
+                </div>
+                <button onclick="app.navigate('studio')" class="text-sm font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5 cursor-pointer">
+                    <span>Mở Kho Đề & Soạn Bằng AI</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </main>
+
+        <!-- VIEW 2: GAMEPLAY ARENA -->
+        <section id="view-game" class="hidden flex-1 flex flex-col">
+            <!-- HUD -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-3 sm:p-4 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+                    <div class="flex items-center gap-3">
+                        <button onclick="game.confirmQuit()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center transition cursor-pointer" title="Thoát trận đấu">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <div id="hud-hearts" class="flex items-center gap-1 text-lg sm:text-xl text-rose-500">
+                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart"></i>
+                        </div>
+                        <span id="hud-player-name" class="hidden md:inline-block font-bold text-sm text-slate-600 bg-slate-100 px-3 py-1 rounded-lg">Chiến Binh</span>
+                    </div>
+
+                    <div class="font-game font-extrabold text-sm sm:text-base text-slate-700 bg-indigo-50 px-4 py-1.5 rounded-xl border border-indigo-100">
+                        Câu <span id="hud-current-q" class="text-indigo-600">1</span> / <span id="hud-total-q">10</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div id="hud-streak-badge" class="hidden items-center gap-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-xl font-game font-black text-xs sm:text-sm shadow-sm">
+                            <i class="fa-solid fa-fire"></i>
+                            <span id="hud-streak">0</span>x
+                        </div>
+                        <div class="bg-slate-900 text-amber-400 px-3.5 py-1.5 rounded-xl font-game font-black text-sm sm:text-base flex items-center gap-1.5 shadow-inner">
+                            <i class="fa-solid fa-star"></i>
+                            <span id="hud-score">0</span> <span class="text-xs text-slate-400">XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timer Bar -->
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden relative">
+                    <div id="hud-timer-bar" class="bg-gradient-to-r from-emerald-500 via-indigo-500 to-purple-500 h-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+
+                <!-- Metadata Badges Bar -->
+                <div class="flex flex-wrap justify-between items-center mt-2 gap-2 text-xs font-bold">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="hud-q-type-label" class="text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md uppercase tracking-wider">Dạng câu hỏi</span>
+                        <span id="hud-q-grade" class="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md">Lớp 6</span>
+                        <span id="hud-q-lesson" class="text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md hidden sm:inline-block">Bài học KNTT</span>
+                    </div>
+                    <span class="text-slate-500"><i class="fa-regular fa-clock"></i> <span id="hud-timer-text">45</span>s</span>
+                </div>
+            </div>
+
+            <!-- Question Stage Card -->
+            <div id="question-stage" class="bg-white rounded-3xl shadow-xl border border-slate-100 p-5 sm:p-8 flex-1 flex flex-col justify-between animate-pop-in">
+                <div id="question-content-area" class="flex-1"></div>
+
+                <!-- Feedback & Next Action -->
+                <div id="question-feedback-area" class="hidden mt-6 pt-5 border-t-2 border-slate-100 animate-pop-in">
+                    <div id="feedback-box" class="p-4 sm:p-5 rounded-2xl mb-4 flex items-start gap-4">
+                        <div id="feedback-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"></div>
+                        <div class="flex-1">
+                            <h4 id="feedback-title" class="font-game font-black text-lg sm:text-xl mb-1">Chính xác!</h4>
+                            <p id="feedback-explanation" class="text-sm sm:text-base leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button id="next-question-btn" onclick="game.nextQuestion()" class="btn-3d btn-3d-primary w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-game font-black text-base flex items-center justify-center gap-2 cursor-pointer">
+                            <span>TIẾP TỤC</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: END GAME SUMMARY -->
+        <section id="view-summary" class="hidden flex-1 flex flex-col justify-center">
+            <div class="bg-white rounded-3xl shadow-2xl border border-indigo-100 p-6 sm:p-10 max-w-3xl mx-auto w-full text-center animate-pop-in">
+                <div id="summary-trophy-icon" class="w-24 h-24 rounded-3xl bg-gradient-to-tr from-amber-400 to-yellow-500 text-white flex items-center justify-center text-5xl mx-auto mb-5 shadow-xl shadow-amber-200 animate-float">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <span id="summary-rank-badge" class="inline-block px-4 py-1 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs uppercase tracking-wider mb-2">
+                    XUẤT SẮC
+                </span>
+                <h2 id="summary-title" class="font-game font-black text-3xl sm:text-4xl text-slate-800 mb-2">
+                    Hoàn Thành Thử Thách!
+                </h2>
+                <p id="summary-subtitle" class="text-slate-500 mb-8">Chúc mừng <strong id="summary-player" class="text-slate-800">Chiến Binh</strong> đã chinh phục đấu trường tri thức!</p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
+                    <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                        <div class="text-xs font-bold text-indigo-400 uppercase">Tổng Điểm XP</div>
+                        <div id="summary-score" class="font-game font-black text-2xl sm:text-3xl text-indigo-700 mt-1">0</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-500 uppercase">Chính Xác</div>
+                        <div id="summary-accuracy" class="font-game font-black text-2xl sm:text-3xl text-emerald-700 mt-1">0%</div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                        <div class="text-xs font-bold text-amber-500 uppercase">Chuỗi Cao Nhất</div>
+                        <div id="summary-max-streak" class="font-game font-black text-2xl sm:text-3xl text-amber-600 mt-1">0</div>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-2xl border border-purple-100">
+                        <div class="text-xs font-bold text-purple-400 uppercase">Số Câu Đúng</div>
+                        <div id="summary-correct-count" class="font-game font-black text-2xl sm:text-3xl text-purple-700 mt-1">0/0</div>
+                    </div>
+                </div>
+
+                <div class="text-left mb-8">
+                    <h3 class="font-bold text-slate-700 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list text-indigo-600"></i>
+                        <span>Bảng Tổng Kết Chi Tiết Từng Câu</span>
+                    </h3>
+                    <div id="summary-review-list" class="max-h-64 overflow-y-auto space-y-2.5 pr-1"></div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="game.start()" class="btn-3d btn-3d-primary px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-game font-black text-base flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>CHƠI LẠI</span>
+                    </button>
+                    <button onclick="app.navigate('home')" class="btn-3d px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Về Sảnh Chính</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: KHO ĐỀ & AI STUDIO -->
+        <section id="view-studio" class="hidden flex-1 flex flex-col">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                    <div>
+                        <h2 class="font-game font-black text-2xl sm:text-3xl text-slate-800 flex items-center gap-2.5">
+                            <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
+                            <span>Kho Đề & AI Studio (Kết Nối Tri Thức)</span>
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-1">Soạn đề chuẩn SGK Tin học 6-9 Kết nối tri thức (CT GDPT 2018 & mở rộng 2028) bằng AI Gemini hoặc mẫu thông minh.</p>
+                    </div>
+                    <button onclick="game.start()" class="btn-3d btn-3d-success px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Vào Chơi Ngay</span>
+                    </button>
+                </div>
+
+                <!-- 3 Main Studio Tabs -->
+                <div class="flex flex-wrap gap-2 my-6">
+                    <button onclick="studio.switchTab('ai')" id="tab-btn-ai" class="px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 bg-purple-600 text-white shadow-sm transition cursor-pointer">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>1. Trợ Lý AI Gemini 3.5</span>
+                    </button>
+                    <button onclick="studio.switchTab('manage')" id="tab-btn-manage" class="px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>2. Danh Sách & Soạn Thủ Công (<span id="studio-count-label">0</span>)</span>
+                    </button>
+                    <button onclick="studio.switchTab('io')" id="tab-btn-io" class="px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span>3. Nhập / Xuất & Khôi Phục</span>
+                    </button>
+                </div>
+
+                <!-- TAB 1: TRỢ LÝ AI GEMINI 3.5 & SMART TEMPLATE GENERATOR -->
+                <div id="studio-tab-ai" class="space-y-6">
+                    <div class="bg-gradient-to-br from-purple-50 via-indigo-50 to-blue-50 p-5 sm:p-6 rounded-2xl border border-purple-200/80 space-y-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-game font-extrabold text-xl text-slate-800">Soạn Đề Chuẩn Mục Lục SGK Kết Nối Tri Thức</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-white font-extrabold text-[11px]">Gemini 3.5 Engine</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Tự động gợi ý bài học chuẩn mục lục SGK Tin học 6, 7, 8, 9 KNTT. Hỗ trợ <strong>Google Gemini 3.5 API</strong> hoặc <strong>Chế độ Tạo đề mẫu thông minh</strong> (không cần API key).</p>
+                            </div>
+                        </div>
+
+                        <!-- Row 1: Grade, Textbook, Curriculum -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">Khối lớp *</label>
+                                <select id="ai-grade" onchange="aiGenerator.onGradeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 focus:border-purple-500 outline-none bg-white font-bold text-sm text-slate-800">
+                                    <option value="Lớp 6">Lớp 6 (THCS)</option>
+                                    <option value="Lớp 7">Lớp 7 (THCS)</option>
+                                    <option value="Lớp 8">Lớp 8 (THCS)</option>
+                                    <option value="Lớp 9" selected>Lớp 9 (THCS)</option>
+                                    <option value="Lớp 10">Lớp 10 (THPT)</option>
+                                    <option value="Lớp 11">Lớp 11 (THPT)</option>
+                                    <option value="Lớp 12">Lớp 12 (THPT)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">Bộ sách giáo khoa</label>
+                                <select id="ai-book" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 focus:border-purple-500 outline-none bg-white font-bold text-sm text-slate-800">
+                                    <option value="Kết nối tri thức với cuộc sống" selected>Kết nối tri thức với cuộc sống</option>
+                                    <option value="Chân trời sáng tạo">Chân trời sáng tạo</option>
+                                    <option value="Cánh Diều">Cánh Diều</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">Chuẩn chương trình</label>
+                                <select id="ai-curriculum" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 focus:border-purple-500 outline-none bg-white font-bold text-sm text-slate-800">
+                                    <option value="CT GDPT 2018 (Chuẩn hiện hành)" selected>CT GDPT 2018 (Chuẩn hiện hành)</option>
+                                    <option value="Định hướng cập nhật CT GDPT 2028 (Năng lực số & AI)">Định hướng cập nhật CT GDPT 2028 (Năng lực số & AI)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Suggested Curriculum Lesson + Custom Topic Input -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">
+                                    <i class="fa-solid fa-list-ul text-purple-600"></i> Chọn nhanh Bài học chuẩn SGK KNTT
+                                </label>
+                                <select id="ai-lesson-preset" onchange="aiGenerator.applyLessonPreset()" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 focus:border-purple-500 outline-none bg-white font-semibold text-sm text-slate-800">
+                                    <!-- Populated dynamically by JS -->
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">Tên bài học / Yêu cầu nội dung chi tiết *</label>
+                                <input type="text" id="ai-topic" placeholder="Nhập tên bài học hoặc nội dung cần soạn..." class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 focus:border-purple-500 outline-none bg-white font-semibold text-sm text-slate-800">
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Quantity per Question Type -->
+                        <div class="bg-white/90 p-4 rounded-xl border border-purple-100">
+                            <label class="block text-xs font-extrabold uppercase text-slate-600 mb-2.5">Số lượng câu hỏi muốn tạo cho từng dạng:</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-100">
+                                    <span class="block text-xs font-bold text-blue-700 mb-1">🅰️ Trắc nghiệm</span>
+                                    <input type="number" id="ai-count-mcq" min="0" max="10" value="2" class="w-full px-3 py-1.5 rounded-lg border border-blue-200 font-bold text-center text-slate-800">
+                                </div>
+                                <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-100">
+                                    <span class="block text-xs font-bold text-emerald-700 mb-1">✅ Đúng/Sai (4 ý)</span>
+                                    <input type="number" id="ai-count-tf" min="0" max="10" value="1" class="w-full px-3 py-1.5 rounded-lg border border-emerald-200 font-bold text-center text-slate-800">
+                                </div>
+                                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-100">
+                                    <span class="block text-xs font-bold text-amber-700 mb-1">🔗 Ghép cột</span>
+                                    <input type="number" id="ai-count-match" min="0" max="10" value="1" class="w-full px-3 py-1.5 rounded-lg border border-amber-200 font-bold text-center text-slate-800">
+                                </div>
+                                <div class="p-3 rounded-xl bg-purple-50/80 border border-purple-100">
+                                    <span class="block text-xs font-bold text-purple-700 mb-1">💡 Tình huống</span>
+                                    <input type="number" id="ai-count-scenario" min="0" max="10" value="1" class="w-full px-3 py-1.5 rounded-lg border border-purple-200 font-bold text-center text-slate-800">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 4: Gemini 3.5 Model Selector, API Key & Action Buttons -->
+                        <div class="bg-white/95 p-4 sm:p-5 rounded-xl border border-indigo-200 space-y-4 shadow-sm">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                                <!-- Model Selector -->
+                                <div class="lg:col-span-5 space-y-2">
+                                    <label class="block text-xs font-extrabold text-slate-700">
+                                        <i class="fa-solid fa-microchip text-purple-600"></i> Phiên bản Model Gemini 3.5
+                                    </label>
+                                    <select id="gemini-model-select" onchange="aiGenerator.onModelSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-500 outline-none text-xs font-bold text-slate-800">
+                                        <option value="gemini-3.5-flash" selected>gemini-3.5-flash (Mặc định - Tốc độ cao)</option>
+                                        <option value="gemini-3.5-pro">gemini-3.5-pro (Suy luận sâu - Đúng/Sai & Tình huống)</option>
+                                        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Nhẹ - Tiết kiệm hạn mức)</option>
+                                        <option value="custom">Nhập mã model tùy chỉnh...</option>
+                                    </select>
+                                    <div id="custom-model-wrapper" class="hidden pt-1">
+                                        <input type="text" id="custom-gemini-model" onchange="aiGenerator.saveModelPreference()" placeholder="Nhập mã model (VD: gemini-3.5-flash-preview)..." class="w-full px-3 py-2 rounded-xl border border-purple-300 bg-purple-50/40 focus:bg-white text-xs font-mono text-slate-800 outline-none">
+                                    </div>
+                                </div>
+
+                                <!-- API Key & Test Button -->
+                                <div class="lg:col-span-7 space-y-2">
+                                    <label class="block text-xs font-extrabold text-slate-700">
+                                        <i class="fa-solid fa-key text-amber-500"></i> Google Gemini API Key (Lưu tự động trên trình duyệt)
+                                    </label>
+                                    <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                                        <input type="password" id="custom-gemini-key" onchange="aiGenerator.saveApiKey()" placeholder="Dán API Key (AIzaSy...) vào đây..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none">
+                                        <button type="button" id="btn-test-api" onclick="aiGenerator.testApiKey()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition">
+                                            <i class="fa-solid fa-plug-circle-check"></i>
+                                            <span>Kiểm tra API Key</span>
+                                        </button>
+                                        <button type="button" onclick="aiGenerator.clearApiKey()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold shrink-0 cursor-pointer transition" title="Xóa API Key đã lưu">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                    <div id="api-test-status" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                                <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                                    <input type="checkbox" id="ai-replace-existing" class="w-4 h-4 rounded text-purple-600">
+                                    <span>Thay thế bộ đề cũ bằng đề mới soạn</span>
+                                </label>
+
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <button type="button" onclick="aiGenerator.generateSmartTemplate()" class="btn-3d px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                                        <i class="fa-solid fa-bolt"></i>
+                                        <span>Tạo Đề Mẫu Thông Minh (Không cần API)</span>
+                                    </button>
+                                    <button type="button" id="btn-generate-ai" onclick="aiGenerator.generateWithGemini()" class="btn-3d btn-3d-primary px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                        <span>Soạn Đề Bằng Gemini 3.5</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Loading State -->
+                        <div id="ai-loading-box" class="hidden p-4 rounded-xl bg-white border-2 border-purple-300 flex items-center gap-4 animate-pop-in">
+                            <div class="w-8 h-8 border-4 border-purple-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                            <div>
+                                <h4 id="ai-loading-title" class="font-bold text-purple-800 text-sm">Gemini 3.5 đang đối chiếu yêu cầu cần đạt SGK Kết nối tri thức...</h4>
+                                <p class="text-xs text-slate-500">Đang tạo đồng bộ cả 4 dạng câu hỏi chuẩn sư phạm. Vui lòng đợi vài giây!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: DANH SÁCH & SOẠN THẢO THỦ CÔNG -->
+                <div id="studio-tab-manage" class="hidden space-y-6">
+                    <!-- Sub-mode switcher: List vs Form -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="studio-search-input" oninput="studio.renderList()" placeholder="Tìm kiếm nội dung câu hỏi, bài học..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white w-56 sm:w-64 outline-none focus:border-indigo-500">
+                            <select id="studio-filter-grade" onchange="studio.renderList()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                                <option value="ALL">Tất cả lớp</option>
+                                <option value="Lớp 6">Lớp 6</option>
+                                <option value="Lớp 7">Lớp 7</option>
+                                <option value="Lớp 8">Lớp 8</option>
+                                <option value="Lớp 9">Lớp 9</option>
+                                <option value="Lớp 10-12">Lớp 10-12</option>
+                            </select>
+                            <select id="studio-filter-type" onchange="studio.renderList()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                                <option value="ALL">Tất cả dạng</option>
+                                <option value="MCQ">Trắc nghiệm</option>
+                                <option value="TF">Đúng/Sai</option>
+                                <option value="MATCH">Ghép cột</option>
+                                <option value="SCENARIO">Tình huống</option>
+                            </select>
+                        </div>
+                        <button onclick="studio.openManualForm()" class="btn-3d btn-3d-primary px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Thêm Câu Hỏi Mới</span>
+                        </button>
+                    </div>
+
+                    <!-- Manual Add/Edit Form Drawer -->
+                    <div id="manual-form-wrapper" class="hidden bg-indigo-50/60 p-5 sm:p-6 rounded-2xl border-2 border-indigo-200 animate-pop-in">
+                        <form id="question-form" onsubmit="studio.saveQuestion(event)" class="space-y-4">
+                            <input type="hidden" id="form-q-id">
+                            <div class="flex items-center justify-between border-b border-indigo-200 pb-3">
+                                <h3 id="form-mode-title" class="font-game font-extrabold text-lg text-indigo-900">Thêm Câu Hỏi Mới</h3>
+                                <button type="button" onclick="studio.closeManualForm()" class="text-xs font-bold text-slate-500 hover:text-rose-600 cursor-pointer">
+                                    <i class="fa-solid fa-xmark"></i> Đóng biểu mẫu
+                                </button>
+                            </div>
+
+                            <!-- Metadata Inputs -->
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Dạng câu hỏi</label>
+                                    <select id="form-q-type" onchange="studio.renderDynamicFormFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs">
+                                        <option value="MCQ">🅰️ Trắc nghiệm (A,B,C,D)</option>
+                                        <option value="TF">✅ Đúng / Sai (4 ý)</option>
+                                        <option value="MATCH">🔗 Ghép cột (4 cặp)</option>
+                                        <option value="SCENARIO">💡 Xử lí tình huống</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Khối lớp</label>
+                                    <select id="form-q-grade" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs">
+                                        <option value="Lớp 6">Lớp 6</option>
+                                        <option value="Lớp 7">Lớp 7</option>
+                                        <option value="Lớp 8">Lớp 8</option>
+                                        <option value="Lớp 9">Lớp 9</option>
+                                        <option value="Lớp 10-12">Lớp 10-12</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Chủ đề (A - F)</label>
+                                    <select id="form-q-topic" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs">
+                                        <option value="A">Chủ đề A: Máy tính & XH tri thức</option>
+                                        <option value="B">Chủ đề B: Mạng & Internet</option>
+                                        <option value="C">Chủ đề C: Lưu trữ & tìm kiếm TT</option>
+                                        <option value="D">Chủ đề D: Đạo đức & văn hóa số</option>
+                                        <option value="E">Chủ đề E: Ứng dụng tin học</option>
+                                        <option value="F">Chủ đề F: Giải quyết vấn đề (Scratch)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Chương trình</label>
+                                    <select id="form-q-curriculum" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs">
+                                        <option value="GDPT 2018 - KNTT">GDPT 2018 - KNTT</option>
+                                        <option value="Mở rộng GDPT 2028">Mở rộng GDPT 2028</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Tên bài học SGK Kết nối tri thức</label>
+                                <input type="text" id="form-q-lesson" placeholder="Ví dụ: Bài 1. Thông tin và dữ liệu" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                            </div>
+
+                            <!-- Dynamic Question Type Fields -->
+                            <div id="form-dynamic-fields" class="space-y-3"></div>
+
+                            <div class="pt-2 flex justify-end gap-3">
+                                <button type="button" onclick="studio.closeManualForm()" class="px-4 py-2 rounded-xl font-bold text-xs bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer">Hủy</button>
+                                <button type="submit" class="btn-3d btn-3d-primary px-6 py-2 rounded-xl font-bold text-xs bg-indigo-600 text-white cursor-pointer">
+                                    <i class="fa-solid fa-floppy-disk mr-1"></i> Lưu Câu Hỏi
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Questions List -->
+                    <div id="studio-questions-container" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- TAB 3: NHẬP / XUẤT DỮ LIỆU & KHÔI PHỤC -->
+                <div id="studio-tab-io" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Export & Reset -->
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-file-export text-indigo-600"></i>
+                                <span>Xuất Dữ Liệu & Khôi Phục Bộ Mẫu KNTT</span>
+                            </h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Xuất toàn bộ ngân hàng câu hỏi ra tệp JSON hoặc tệp CSV chuẩn UTF-8 BOM (mở trực tiếp bằng Microsoft Excel không lỗi font tiếng Việt).</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="studio.exportJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-download"></i> Xuất file .JSON
+                                </button>
+                                <button onclick="studio.exportCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-file-excel"></i> Xuất file .CSV (Excel)
+                                </button>
+                            </div>
+                            <div class="pt-4 border-t border-slate-200">
+                                <p class="text-xs text-slate-500 mb-2">Khôi phục lại 16 câu hỏi chuẩn sách giáo khoa Tin học 6, 7, 8, 9 Kết nối tri thức ban đầu:</p>
+                                <button onclick="studio.resetToDefault()" class="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 hover:bg-amber-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-rotate-left"></i> Khôi phục bộ đề chuẩn KNTT mặc định
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Import JSON -->
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-file-import text-purple-600"></i>
+                                <span>Nhập Bộ Câu Hỏi Từ JSON</span>
+                            </h3>
+                            <p class="text-xs text-slate-600">Chọn tệp <code>.json</code> đã xuất trước đó hoặc dán trực tiếp chuỗi JSON danh sách câu hỏi vào khung bên dưới.</p>
+                            
+                            <input type="file" id="import-file-input" accept=".json" onchange="studio.handleFileUpload(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-100 file:text-purple-800 hover:file:bg-purple-200 cursor-pointer">
+                            
+                            <textarea id="import-raw-text" rows="4" placeholder='Dán mảng JSON câu hỏi vào đây... Ví dụ: [{"type":"MCQ", "grade":"Lớp 6", ...}]' class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono bg-white"></textarea>
+                            
+                            <div class="flex justify-end gap-2">
+                                <button onclick="studio.importFromText(false)" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 cursor-pointer">
+                                    <i class="fa-solid fa-plus"></i> Nạp thêm vào kho
+                                </button>
+                                <button onclick="studio.importFromText(true)" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-bold text-xs hover:bg-amber-700 cursor-pointer">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Thay thế toàn bộ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- APPLICATION SCRIPT -->
+    <script>
+        /**
+         * 1. WEB AUDIO API SOUND SYNTHESIZER
+         */
+        class SoundManager {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            toggleMute() {
+                this.muted = !this.muted;
+                const icon = document.getElementById('sound-icon');
+                icon.className = this.muted ? 'fa-solid fa-volume-xmark text-rose-500' : 'fa-solid fa-volume-high';
+                ui.toast(this.muted ? 'Đã tắt âm thanh' : 'Đã bật âm thanh', 'info');
+            }
+            playTone(freq, type, duration, delay = 0, vol = 0.15) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) {}
+            }
+            playClick() { this.playTone(620, 'sine', 0.07, 0, 0.1); }
+            playSelect() {
+                this.playTone(520, 'triangle', 0.09, 0, 0.12);
+                this.playTone(700, 'triangle', 0.11, 0.06, 0.12);
+            }
+            playCorrect() {
+                this.playTone(523.25, 'sine', 0.14, 0, 0.18);
+                this.playTone(659.25, 'sine', 0.14, 0.08, 0.18);
+                this.playTone(783.99, 'sine', 0.22, 0.16, 0.2);
+                this.playTone(1046.50, 'triangle', 0.32, 0.24, 0.2);
+            }
+            playWrong() {
+                this.playTone(220, 'sawtooth', 0.18, 0, 0.14);
+                this.playTone(180, 'sawtooth', 0.32, 0.14, 0.14);
+            }
+            playVictory() {
+                const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.24, times[i], 0.2));
+            }
+        }
+        const soundManager = new SoundManager();
+
+        /**
+         * 2. UI HELPER (TOAST & CONFIRM)
+         */
+        const ui = {
+            toast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-emerald-600 text-white border-emerald-700',
+                    error: 'bg-rose-600 text-white border-rose-700',
+                    warning: 'bg-amber-500 text-white border-amber-600',
+                    info: 'bg-slate-800 text-white border-slate-900'
+                };
+                const icons = {
+                    success: 'fa-circle-check',
+                    error: 'fa-circle-exclamation',
+                    warning: 'fa-triangle-exclamation',
+                    info: 'fa-circle-info'
+                };
+                toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border ${colors[type] || colors.info} animate-pop-in text-sm font-semibold`;
+                toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-lg"></i><span class="flex-1">${message}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-10px)';
+                    toast.style.transition = 'all 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            },
+            confirm(title, message, onConfirm) {
+                const modal = document.getElementById('confirm-modal');
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-message').textContent = message;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                const okBtn = document.getElementById('confirm-ok-btn');
+                const cancelBtn = document.getElementById('confirm-cancel-btn');
+                const cleanup = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    okBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+                cancelBtn.onclick = cleanup;
+                okBtn.onclick = () => { cleanup(); onConfirm(); };
+            }
+        };
+
+        /**
+         * 3. MỤC LỤC BÀI HỌC CHUẨN SGK TIN HỌC 6, 7, 8, 9 KẾT NỐI TRI THỨC
+         */
+        const KNTT_CURRICULUM_LESSONS = {
+            "Lớp 6": [
+                { topic: "A", lesson: "Bài 1. Thông tin và dữ liệu" },
+                { topic: "A", lesson: "Bài 2. Xử lí thông tin" },
+                { topic: "A", lesson: "Bài 3. Thông tin trong máy tính (Bit, Byte, KB, MB, GB)" },
+                { topic: "B", lesson: "Bài 4. Mạng máy tính" },
+                { topic: "B", lesson: "Bài 5. Internet" },
+                { topic: "C", lesson: "Bài 6. Mạng thông tin toàn cầu (WWW)" },
+                { topic: "C", lesson: "Bài 7. Tìm kiếm thông tin trên Internet" },
+                { topic: "C", lesson: "Bài 8. Thư điện tử (Email)" },
+                { topic: "D", lesson: "Bài 9. An toàn thông tin trên Internet" },
+                { topic: "E", lesson: "Bài 10. Sơ đồ tư duy" },
+                { topic: "E", lesson: "Bài 11. Định dạng văn bản" },
+                { topic: "E", lesson: "Bài 12. Trình bày thông tin ở dạng bảng" },
+                { topic: "F", lesson: "Bài 15. Thuật toán" },
+                { topic: "F", lesson: "Bài 16. Các cấu trúc điều khiển (Tuần tự, rẽ nhánh, lặp)" }
+            ],
+            "Lớp 7": [
+                { topic: "A", lesson: "Bài 1. Thiết bị vào - ra" },
+                { topic: "A", lesson: "Bài 2. Hệ điều hành và phần mềm ứng dụng" },
+                { topic: "A", lesson: "Bài 3. Quản lí dữ liệu trong máy tính" },
+                { topic: "C", lesson: "Bài 4. Mạng xã hội và một số kênh trao đổi thông tin" },
+                { topic: "D", lesson: "Bài 5. Ứng xử trên mạng" },
+                { topic: "E", lesson: "Bài 6. Làm quen với phần mềm bảng tính" },
+                { topic: "E", lesson: "Bài 7. Tính toán tự động trên trang tính" },
+                { topic: "E", lesson: "Bài 8. Công cụ hỗ trợ tính toán (Hàm SUM, AVERAGE, MAX, MIN)" },
+                { topic: "E", lesson: "Bài 11. Tạo bài trình chiếu" },
+                { topic: "F", lesson: "Bài 14. Thuật toán tìm kiếm tuần tự" },
+                { topic: "F", lesson: "Bài 15. Thuật toán tìm kiếm nhị phân" },
+                { topic: "F", lesson: "Bài 16. Thuật toán sắp xếp (Nổi bọt, sắp xếp chọn)" }
+            ],
+            "Lớp 8": [
+                { topic: "A", lesson: "Bài 1. Lược sử công cụ tính toán" },
+                { topic: "C", lesson: "Bài 2. Thông tin trong môi trường số" },
+                { topic: "C", lesson: "Bài 3. Thực hành: Khai thác thông tin số" },
+                { topic: "D", lesson: "Bài 4. Đạo đức và văn hóa trong sử dụng công nghệ kĩ thuật số" },
+                { topic: "E", lesson: "Bài 5. Sử dụng bảng tính giải quyết bài toán thực tế (Địa chỉ tuyệt đối $)" },
+                { topic: "E", lesson: "Bài 6. Sắp xếp và lọc dữ liệu" },
+                { topic: "E", lesson: "Bài 7. Trình bày dữ liệu bằng biểu đồ" },
+                { topic: "E", lesson: "Bài 8a/8b. Làm việc với danh sách dạng liệt kê / Chỉnh sửa ảnh" },
+                { topic: "F", lesson: "Bài 12. Từ thuật toán đến chương trình (Scratch)" },
+                { topic: "F", lesson: "Bài 13. Biểu diễn dữ liệu (Biến, hằng, kiểu dữ liệu trong Scratch)" },
+                { topic: "F", lesson: "Bài 14. Cấu trúc điều khiển (Rẽ nhánh và lặp trong Scratch)" },
+                { topic: "F", lesson: "Bài 15. Gỡ lỗi chương trình" }
+            ],
+            "Lớp 9": [
+                { topic: "A", lesson: "Bài 1. Thế giới kĩ thuật số" },
+                { topic: "C", lesson: "Bài 2. Thông tin trong giải quyết vấn đề (Đánh giá chất lượng thông tin)" },
+                { topic: "D", lesson: "Bài 4. Một số vấn đề pháp lí về sử dụng dịch vụ Internet" },
+                { topic: "E", lesson: "Bài 5. Tìm hiểu phần mềm mô phỏng (PhET, Crocodile)" },
+                { topic: "E", lesson: "Bài 7. Trình bày thông tin trong trao đổi và hợp tác" },
+                { topic: "E", lesson: "Bài 9a. Sử dụng công cụ xác thực dữ liệu (Data Validation)" },
+                { topic: "E", lesson: "Bài 10a. Sử dụng hàm COUNTIF" },
+                { topic: "E", lesson: "Bài 11a. Sử dụng hàm SUMIF" },
+                { topic: "E", lesson: "Bài 12a. Sử dụng hàm IF" },
+                { topic: "F", lesson: "Bài 14. Giải quyết vấn đề (Quy trình giao bài toán cho máy tính)" },
+                { topic: "F", lesson: "Bài 15. Bài toán tin học (Lập trình trực quan Scratch & Sơ đồ khối)" }
+            ],
+            "Lớp 10": [
+                { topic: "A", lesson: "Bài 1. Thông tin và xử lí thông tin (Mở rộng GDPT 2028)" },
+                { topic: "F", lesson: "Bài 16. Ngôn ngữ lập trình bậc cao và Python" }
+            ],
+            "Lớp 11": [
+                { topic: "A", lesson: "Bài 1. Hệ điều hành" },
+                { topic: "C", lesson: "Bài 10. Cơ sở dữ liệu quan hệ" }
+            ],
+            "Lớp 12": [
+                { topic: "A", lesson: "Bài 1. Làm quen với Trí tuệ nhân tạo (AI - Định hướng GDPT 2028)" },
+                { topic: "B", lesson: "Bài 3. Kết nối mạng và giao thức TCP/IP" }
+            ]
+        };
+
+        /**
+         * 4. NGÂN HÀNG 16 CÂU HỎI MẶC ĐỊNH CHUẨN SGK TIN HỌC 6, 7, 8, 9 KẾT NỐI TRI THỨC
+         */
+        const DEFAULT_DECK_TITLE = "Tin học 6, 7, 8, 9 - Kết nối tri thức với cuộc sống (GDPT 2018)";
+        const DEFAULT_QUESTIONS = [
+            // ================= LỚP 6 (4 CÂU: MCQ, TF, MATCH, SCENARIO) =================
+            {
+                id: "kntt_6_mcq_1",
+                grade: "Lớp 6",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "A",
+                lesson: "Bài 3. Thông tin trong máy tính",
+                type: "MCQ",
+                question: "Trong máy tính, đơn vị cơ bản nhỏ nhất dùng để biểu diễn và đo dung lượng thông tin là gì?",
+                options: [
+                    "Byte (B)",
+                    "Bit (b)",
+                    "Kilobyte (KB)",
+                    "Megabyte (MB)"
+                ],
+                correctIndex: 1,
+                explanation: "Theo SGK Tin học 6 KNTT (Bài 3): Bit (viết tắt của Binary Digit) là đơn vị nhỏ nhất để biểu diễn và lưu trữ thông tin, chỉ nhận một trong hai giá trị 0 hoặc 1. 1 Byte = 8 Bit."
+            },
+            {
+                id: "kntt_6_tf_1",
+                grade: "Lớp 6",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "C",
+                lesson: "Bài 8. Thư điện tử",
+                type: "TF",
+                question: "Khi sử dụng dịch vụ thư điện tử (Email) để trao đổi thông tin học tập, hãy xác định tính Đúng hoặc Sai của các nhận định sau:",
+                statements: [
+                    { text: "Mỗi địa chỉ thư điện tử là duy nhất trên toàn thế giới và có dạng <tên_đăng_nhập>@<tên_nhà_cung_cấp>.", isTrue: true },
+                    { text: "Người gửi và người nhận bắt buộc phải đăng nhập cùng một thời điểm thì mới gửi được thư điện tử.", isTrue: false },
+                    { text: "Thư điện tử cho phép đính kèm tệp văn bản, hình ảnh, âm thanh với chi phí rất thấp.", isTrue: true },
+                    { text: "Chức năng 'Chuyển tiếp' (Forward) dùng để soạn một bức thư hoàn toàn mới từ đầu.", isTrue: false }
+                ],
+                explanation: "SGK Tin học 6 KNTT (Bài 8): Thư điện tử không yêu cầu hai bên trực tuyến cùng lúc; chức năng Forward dùng để chuyển tiếp thư đã nhận cho người khác."
+            },
+            {
+                id: "kntt_6_match_1",
+                grade: "Lớp 6",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "F",
+                lesson: "Bài 16. Các cấu trúc điều khiển",
+                type: "MATCH",
+                question: "Nối mỗi cấu trúc điều khiển cơ bản trong thuật toán với mô tả đúng trong SGK Tin học 6 Kết nối tri thức:",
+                pairs: [
+                    { left: "Cấu trúc tuần tự", right: "Các bước thực hiện lần lượt theo đúng thứ tự từ trên xuống dưới" },
+                    { left: "Cấu trúc rẽ nhánh dạng thiếu", right: "Nếu điều kiện đúng thì thực hiện công việc, sai thì bỏ qua" },
+                    { left: "Cấu trúc rẽ nhánh dạng đủ", right: "Nếu điều kiện đúng thực hiện việc 1, ngược lại thực hiện việc 2" },
+                    { left: "Cấu trúc lặp", right: "Thực hiện lặp đi lặp lại một số bước cho tới khi điều kiện dừng thỏa mãn" }
+                ],
+                explanation: "SGK Tin học 6 KNTT (Bài 16): Mọi thuật toán đều có thể mô tả thông qua 3 cấu trúc cơ bản là tuần tự, rẽ nhánh và lặp."
+            },
+            {
+                id: "kntt_6_scen_1",
+                grade: "Lớp 6",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "D",
+                lesson: "Bài 9. An toàn thông tin trên Internet",
+                type: "SCENARIO",
+                icon: "fa-shield-halved",
+                context: "Tình huống: Bạn An lớp 6A nhận được tin nhắn từ một người lạ trên mạng xã hội tự xưng là nhân viên hỗ trợ trò chơi trực tuyến, yêu cầu An cung cấp họ tên, số điện thoại của bố mẹ và mật khẩu tài khoản để 'nâng cấp vật phẩm miễn phí'.",
+                question: "Theo kiến thức Bài 9 (Tin học 6 KNTT), An nên xử lí như thế nào?",
+                options: [
+                    "Cung cấp ngay thông tin vì đây là nhân viên hỗ trợ chính thức của trò chơi.",
+                    "Chỉ cung cấp số điện thoại của bố mẹ, giữ bí mật mật khẩu tài khoản.",
+                    "Tuyệt đối không cung cấp thông tin cá nhân và mật khẩu; báo ngay cho bố mẹ hoặc thầy cô biết.",
+                    "Hỏi lại người lạ xem có bạn nào trong lớp đã được nâng cấp vật phẩm chưa rồi mới gửi."
+                ],
+                correctIndex: 2,
+                explanation: "SGK Tin học 6 KNTT (Bài 9): Không bao giờ tiết lộ thông tin cá nhân, thông tin gia đình và mật khẩu cho người lạ trên mạng. Khi gặp tình huống nghi ngờ, cần thông báo ngay cho người lớn tin cậy."
+            },
+
+            // ================= LỚP 7 (4 CÂU: MCQ, TF, MATCH, SCENARIO) =================
+            {
+                id: "kntt_7_mcq_1",
+                grade: "Lớp 7",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "F",
+                lesson: "Bài 15. Thuật toán tìm kiếm nhị phân",
+                type: "MCQ",
+                question: "Điều kiện tiên quyết để áp dụng được thuật toán tìm kiếm nhị phân trên một danh sách dữ liệu là gì?",
+                options: [
+                    "Danh sách phải có số lượng phần tử là số chẵn",
+                    "Danh sách đã được sắp xếp theo một thứ tự nhất định (tăng dần hoặc giảm dần)",
+                    "Danh sách chỉ được chứa các số nguyên dương",
+                    "Giá trị cần tìm phải nằm ở vị trí chính giữa danh sách"
+                ],
+                correctIndex: 1,
+                explanation: "SGK Tin học 7 KNTT (Bài 15): Thuật toán tìm kiếm nhị phân chỉ thực hiện được trên danh sách đã được sắp xếp (tăng dần hoặc giảm dần), nhờ đó mỗi bước loại bỏ được một nửa vùng tìm kiếm."
+            },
+            {
+                id: "kntt_7_tf_1",
+                grade: "Lớp 7",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "E",
+                lesson: "Bài 8. Công cụ hỗ trợ tính toán",
+                type: "TF",
+                question: "Trong phần mềm bảng tính (Excel), khi sử dụng các hàm tính toán cơ bản ở Tin học lớp 7, hãy xác định tính Đúng/Sai của các phát biểu sau:",
+                statements: [
+                    { text: "Mọi công thức hoặc hàm nhập vào ô tính đều phải bắt đầu bằng dấu bằng (=).", isTrue: true },
+                    { text: "Công thức =AVERAGE(A1:A4) dùng để tìm giá trị lớn nhất trong vùng từ A1 đến A4.", isTrue: false },
+                    { text: "Hàm SUM tự động bỏ qua các ô chứa dữ liệu kiểu văn bản (chữ) trong vùng tham số.", isTrue: true },
+                    { text: "Nếu viết sai tên hàm (ví dụ =SUMM(A1:A3)), phần mềm sẽ báo lỗi #NAME?.", isTrue: true }
+                ],
+                explanation: "SGK Tin học 7 KNTT (Bài 8): Hàm AVERAGE tính trung bình cộng (hàm MAX mới tìm giá trị lớn nhất). Các ý a, c, d hoàn toàn chính xác."
+            },
+            {
+                id: "kntt_7_match_1",
+                grade: "Lớp 7",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "A",
+                lesson: "Bài 1. Thiết bị vào - ra",
+                type: "MATCH",
+                question: "Hãy nối tên thiết bị ngoại vi với phân loại chức năng tương ứng theo SGK Tin học 7 Kết nối tri thức:",
+                pairs: [
+                    { left: "Bàn phím, chuột, máy quét (Scanner)", right: "Thiết bị vào (Input) - thu nhận thông tin đưa vào máy tính" },
+                    { left: "Màn hình, máy in, loa", right: "Thiết bị ra (Output) - xuất thông tin từ máy tính ra ngoài" },
+                    { left: "Màn hình cảm ứng (Touchscreen)", right: "Thiết bị vừa có chức năng vào, vừa có chức năng ra" },
+                    { left: "Hệ điều hành (Windows, Linux)", right: "Phần mềm hệ thống quản lí và điều khiển phần cứng" }
+                ],
+                explanation: "SGK Tin học 7 KNTT (Bài 1 & Bài 2): Màn hình cảm ứng vừa hiển thị thông tin (ra) vừa tiếp nhận thao tác chạm của người dùng (vào)."
+            },
+            {
+                id: "kntt_7_scen_1",
+                grade: "Lớp 7",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "D",
+                lesson: "Bài 5. Ứng xử trên mạng",
+                type: "SCENARIO",
+                icon: "fa-comments",
+                context: "Tình huống: Trong nhóm chat của lớp 7B, một số bạn đang bàn tán xôn xao và chia sẻ một bức ảnh chụp lén một bạn học sinh trường khác kèm theo nhiều lời bình luận chế giễu ngoại hình.",
+                question: "Nếu có mặt trong nhóm chat đó, hành động nào của em thể hiện đúng văn hóa ứng xử trên mạng (Bài 5 - Tin học 7 KNTT)?",
+                options: [
+                    "Thả biểu tượng 'haha' để hòa đồng với các bạn trong nhóm.",
+                    "Không chia sẻ tiếp bức ảnh, nhắc nhở các bạn dừng việc chế giễu vì đó là hành vi thiếu tôn trọng và xâm phạm đời tư người khác.",
+                    "Lưu bức ảnh về máy để gửi cho các nhóm chat khác cùng bình luận.",
+                    "Gõ chữ IN HOA toàn bộ nội dung để quát mắng các bạn trong nhóm."
+                ],
+                correctIndex: 1,
+                explanation: "SGK Tin học 7 KNTT (Bài 5): Không tiếp tay lan truyền thông tin, hình ảnh xúc phạm danh dự, nhân phẩm người khác; góp ý lịch sự để xây dựng môi trường mạng lành mạnh."
+            },
+
+            // ================= LỚP 8 (4 CÂU: MCQ, TF, MATCH, SCENARIO) =================
+            {
+                id: "kntt_8_mcq_1",
+                grade: "Lớp 8",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "E",
+                lesson: "Bài 5. Sử dụng bảng tính giải quyết bài toán thực tế",
+                type: "MCQ",
+                question: "Trong phần mềm bảng tính, để cố định địa chỉ cột B và hàng 2 khi sao chép công thức sang các ô khác, ta viết địa chỉ tuyệt đối như thế nào?",
+                options: [
+                    "B$2",
+                    "$B2",
+                    "$B$2",
+                    "#B#2"
+                ],
+                correctIndex: 2,
+                explanation: "SGK Tin học 8 KNTT (Bài 5): Địa chỉ tuyệt đối có kí hiệu dấu đô la ($) đứng trước cả tên cột và tên hàng ($B$2), giúp địa chỉ ô không bị thay đổi khi sao chép công thức."
+            },
+            {
+                id: "kntt_8_tf_1",
+                grade: "Lớp 8",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "F",
+                lesson: "Bài 13 & 14. Biểu diễn dữ liệu và Cấu trúc điều khiển (Scratch)",
+                type: "TF",
+                question: "Khi lập trình trò chơi và thuật toán bằng ngôn ngữ lập trình trực quan Scratch (Tin học 8 KNTT), hãy đánh giá các nhận định sau:",
+                statements: [
+                    { text: "Biến (Variable) dùng để lưu trữ giá trị có thể thay đổi trong quá trình thực hiện chương trình (ví dụ: điểm số, thời gian).", isTrue: true },
+                    { text: "Biểu thức logic (như: Điểm > 10 và Mạng > 0) trả về một giá trị số nguyên.", isTrue: false },
+                    { text: "Khối lệnh 'nếu ... thì ... nếu không thì ...' thể hiện cấu trúc rẽ nhánh dạng đủ.", isTrue: true },
+                    { text: "Lỗi cú pháp và lỗi logic (sai thuật toán) đều cần được kiểm thử và gỡ lỗi để chương trình chạy đúng.", isTrue: true }
+                ],
+                explanation: "SGK Tin học 8 KNTT (Bài 13, 14, 15): Biểu thức logic trả về giá trị Đúng (True) hoặc Sai (False), không phải giá trị số nguyên."
+            },
+            {
+                id: "kntt_8_match_1",
+                grade: "Lớp 8",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "E",
+                lesson: "Bài 7. Trình bày dữ liệu bằng biểu đồ",
+                type: "MATCH",
+                question: "Nối loại biểu đồ trong phần mềm bảng tính với mục đích sử dụng phù hợp nhất (SGK Tin học 8 KNTT):",
+                pairs: [
+                    { left: "Biểu đồ cột (Column Chart)", right: "So sánh dữ liệu giữa các mục khác nhau (ví dụ: doanh thu từng tháng)" },
+                    { left: "Biểu đồ đường gấp khúc (Line Chart)", right: "Theo dõi xu hướng thay đổi của dữ liệu theo thời gian" },
+                    { left: "Biểu đồ hình quạt tròn (Pie Chart)", right: "Thể hiện tỉ lệ phần trăm của từng thành phần so với tổng thể" },
+                    { left: "Công cụ Lọc dữ liệu (Filter)", right: "Chỉ hiển thị các hàng thỏa mãn điều kiện nhất định và tạm ẩn các hàng khác" }
+                ],
+                explanation: "SGK Tin học 8 KNTT (Bài 6 & Bài 7): Lựa chọn đúng loại biểu đồ giúp trực quan hóa dữ liệu rõ ràng và thuyết phục."
+            },
+            {
+                id: "kntt_8_scen_1",
+                grade: "Lớp 8",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "D",
+                lesson: "Bài 4. Đạo đức và văn hóa trong sử dụng công nghệ kĩ thuật số",
+                type: "SCENARIO",
+                icon: "fa-copyright",
+                context: "Tình huống: Nhóm của Nam được giao làm video thuyết trình môn Lịch sử. Khi tìm nhạc nền và hình ảnh trên Internet, một bạn đề xuất tải một bản nhạc có bản quyền trên mạng về chèn vào video, xóa logo của tác giả và ghi tên nhóm mình là người sáng tạo toàn bộ.",
+                question: "Theo quy định về đạo đức, văn hóa và bản quyền số (Bài 4 - Tin học 8 KNTT), Nam nên góp ý với nhóm như thế nào?",
+                options: [
+                    "Đồng ý ngay vì tài nguyên đăng công khai trên Internet thì ai cũng có quyền tự do nhận là của mình.",
+                    "Không đồng ý; giải thích rằng xóa logo và mạo nhận tác giả là vi phạm bản quyền. Nên dùng tài nguyên miễn phí có giấy phép mở và ghi rõ nguồn trích dẫn.",
+                    "Chỉ cần chỉnh tốc độ bản nhạc nhanh hơn một chút là sẽ không còn vi phạm bản quyền nữa.",
+                    "Vẫn dùng bản nhạc đó nhưng không ghi tên tác giả nào cả để tránh bị phát hiện."
+                ],
+                correctIndex: 1,
+                explanation: "SGK Tin học 8 KNTT (Bài 4): Tôn trọng quyền tác giả và bản quyền sản phẩm số là biểu hiện của văn hóa số. Cần xin phép hoặc dùng tài nguyên mở (Creative Commons) và ghi nguồn đầy đủ."
+            },
+
+            // ================= LỚP 9 (4 CÂU: MCQ, TF, MATCH, SCENARIO) =================
+            {
+                id: "kntt_9_mcq_1",
+                grade: "Lớp 9",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "E",
+                lesson: "Bài 10a & 11a. Sử dụng hàm COUNTIF và SUMIF",
+                type: "MCQ",
+                question: "Trong bảng tính quản lí thi đua lớp 9A, cột C (từ C2 đến C40) ghi xếp loại hạnh kiểm ('Tốt', 'Khá'). Công thức nào đếm đúng số học sinh đạt hạnh kiểm 'Tốt'?",
+                options: [
+                    "=COUNT(C2:C40, \"Tốt\")",
+                    "=SUMIF(C2:C40, \"Tốt\")",
+                    "=COUNTIF(C2:C40, \"Tốt\")",
+                    "=IF(C2:C40=\"Tốt\", 1, 0)"
+                ],
+                correctIndex: 2,
+                explanation: "SGK Tin học 9 KNTT (Bài 10a): Hàm =COUNTIF(range, criteria) dùng để đếm số ô trong vùng range thỏa mãn điều kiện criteria."
+            },
+            {
+                id: "kntt_9_tf_1",
+                grade: "Lớp 9",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "C",
+                lesson: "Bài 2. Thông tin trong giải quyết vấn đề",
+                type: "TF",
+                question: "Theo SGK Tin học 9 Kết nối tri thức (Bài 2), khi đánh giá chất lượng thông tin tìm được trên Internet để giải quyết một vấn đề, hãy xác định tính Đúng/Sai của các tiêu chí sau:",
+                statements: [
+                    { text: "Tính mới (cập nhật): Thông tin cần phản ánh đúng tình hình hiện tại, tránh dùng số liệu đã quá lỗi thời.", isTrue: true },
+                    { text: "Tính chính xác và độ tin cậy: Thông tin từ các cơ quan nhà nước (.gov.vn), tổ chức giáo dục (.edu.vn) thường đáng tin cậy cao.", isTrue: true },
+                    { text: "Tính đầy đủ: Chỉ cần đọc tiêu đề bài báo là đủ để kết luận toàn bộ vấn đề mà không cần xem nội dung chi tiết.", isTrue: false },
+                    { text: "Tính sử dụng được (phù hợp): Thông tin phải liên quan trực tiếp và hữu ích cho mục tiêu giải quyết vấn đề đặt ra.", isTrue: true }
+                ],
+                explanation: "SGK Tin học 9 KNTT (Bài 2): Chất lượng thông tin được đánh giá qua 4 tiêu chí chính: Tính mới, Tính chính xác, Tính đầy đủ và Tính sử dụng được."
+            },
+            {
+                id: "kntt_9_match_1",
+                grade: "Lớp 9",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "F",
+                lesson: "Bài 14 & 15. Giải quyết vấn đề & Bài toán tin học (Scratch)",
+                type: "MATCH",
+                question: "Nối các bước trong quy trình giao bài toán cho máy tính giải quyết bằng lập trình trực quan Scratch (SGK Tin học 9 KNTT):",
+                pairs: [
+                    { left: "Bước 1: Xác định bài toán", right: "Xác định rõ thông tin đã cho (Input) và kết quả cần thu được (Output)" },
+                    { left: "Bước 2: Mô tả thuật toán", right: "Liệt kê các bước thực hiện hoặc vẽ sơ đồ khối để giải quyết bài toán" },
+                    { left: "Bước 3: Viết chương trình", right: "Chuyển thuật toán thành các khối lệnh lắp ghép trong môi trường Scratch" },
+                    { left: "Bước 4: Chạy thử và hiệu chỉnh", right: "Kiểm tra chương trình với nhiều bộ dữ liệu thử để phát hiện và sửa lỗi" }
+                ],
+                explanation: "SGK Tin học 9 KNTT (Bài 14 & 15): Quy trình giải bài toán tin học ở cấp THCS sử dụng sơ đồ khối và ngôn ngữ lập trình trực quan Scratch."
+            },
+            {
+                id: "kntt_9_scen_1",
+                grade: "Lớp 9",
+                curriculum: "GDPT 2018 - KNTT",
+                topic: "D",
+                lesson: "Bài 4. Một số vấn đề pháp lí về sử dụng dịch vụ Internet",
+                type: "SCENARIO",
+                icon: "fa-scale-balanced",
+                context: "Tình huống: Hùng (học sinh lớp 9) thấy một bài viết đăng tin sai sự thật gây hoang mang về lịch nghỉ học của toàn tỉnh trên mạng xã hội. Hùng định bấm nút 'Chia sẻ' về trang cá nhân kèm dòng trạng thái 'Nghe đồn thế này không biết thật không?'.",
+                question: "Căn cứ kiến thức pháp lí trong môi trường số (Bài 4 - Tin học 9 KNTT), lời khuyên nào dành cho Hùng là chính xác nhất?",
+                options: [
+                    "Cứ chia sẻ thoải mái vì Hùng đã ghi rõ câu 'không biết thật không' nên không chịu trách nhiệm pháp lí.",
+                    "Không chia sẻ thông tin chưa kiểm chứng; hành vi lan truyền tin giả trên mạng vi phạm Luật An ninh mạng và có thể bị xử phạt hành chính.",
+                    "Chỉ nên chia sẻ vào các nhóm kín có ít thành viên thì sẽ không vi phạm pháp luật.",
+                    "Tải ảnh chụp bài viết đó về rồi đăng lại dưới dạng ảnh thay vì bấm nút chia sẻ."
+                ],
+                correctIndex: 1,
+                explanation: "SGK Tin học 9 KNTT (Bài 4): Theo Luật An ninh mạng, hành vi cung cấp, chia sẻ thông tin giả mạo, sai sự thật gây hoang mang dư luận đều bị nghiêm cấm và xử lí theo quy định của pháp luật."
+            }
+        ];
+
+        /**
+         * 5. STORAGE MANAGER
+         */
+        const STORAGE_KEY = 'edu_arena_kntt_questions_v2';
+        const DECK_TITLE_KEY = 'edu_arena_kntt_title_v2';
+        const GEMINI_API_KEY_STORAGE = 'edu_arena_gemini_api_key';
+        const GEMINI_MODEL_STORAGE = 'edu_arena_gemini_35_model';
+        const GEMINI_CUSTOM_MODEL_STORAGE = 'edu_arena_gemini_35_custom_model';
+
+        const store = {
+            questions: [],
+            deckTitle: DEFAULT_DECK_TITLE,
+
+            normalizeQuestion(q) {
+                if (!q || typeof q !== 'object') return q;
+                const copy = { ...q };
+                if ((copy.type === 'MCQ' || copy.type === 'SCENARIO') && Array.isArray(copy.options)) {
+                    let idx = parseInt(copy.correctIndex, 10);
+                    if (isNaN(idx) || idx < 0 || idx >= copy.options.length) {
+                        idx = 0;
+                    }
+                    // Tự động đối chiếu nguyên văn đáp án đúng từ AI để chống lệch chỉ số (A=0, B=1, C=2, D=3)
+                    if (typeof copy.correctOptionText === 'string' && copy.correctOptionText.trim()) {
+                        const target = copy.correctOptionText.trim().toLowerCase();
+                        const exactIdx = copy.options.findIndex(opt => String(opt).trim().toLowerCase() === target);
+                        if (exactIdx !== -1) {
+                            idx = exactIdx;
+                        } else {
+                            const partialIdx = copy.options.findIndex(opt => {
+                                const o = String(opt).trim().toLowerCase();
+                                return o && (o.includes(target) || target.includes(o));
+                            });
+                            if (partialIdx !== -1) idx = partialIdx;
+                        }
+                    }
+                    copy.correctIndex = idx;
+                }
+                if (copy.type === 'TF' && Array.isArray(copy.statements)) {
+                    copy.statements = copy.statements.map(s => ({
+                        text: String(s.text || ''),
+                        isTrue: s.isTrue === true || String(s.isTrue).toLowerCase() === 'true'
+                    }));
+                }
+                return copy;
+            },
+
+            init() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    const savedTitle = localStorage.getItem(DECK_TITLE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            this.questions = parsed.map(q => this.normalizeQuestion(q));
+                            this.deckTitle = savedTitle || DEFAULT_DECK_TITLE;
+                            this.updateBadges();
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.error("Lỗi đọc LocalStorage:", e);
+                }
+                this.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+                this.deckTitle = DEFAULT_DECK_TITLE;
+                this.save();
+            },
+
+            save() {
+                try {
+                    this.questions = this.questions.map(q => this.normalizeQuestion(q));
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.questions));
+                    localStorage.setItem(DECK_TITLE_KEY, this.deckTitle);
+                } catch (e) {
+                    ui.toast("Không thể lưu vào bộ nhớ trình duyệt!", "error");
+                }
+                this.updateBadges();
+            },
+
+            updateBadges() {
+                const count = this.questions.length;
+                document.getElementById('badge-question-count').textContent = count;
+                document.getElementById('studio-count-label').textContent = count;
+                document.getElementById('current-deck-title').textContent = this.deckTitle;
+                lobby.updateFilterStats();
+            }
+        };
+
+        /**
+         * 6. SMART LOBBY CONTROLLER
+         */
+        const lobby = {
+            getFilteredQuestions() {
+                const grade = document.getElementById('play-filter-grade').value;
+                const topic = document.getElementById('play-filter-topic').value;
+                const type = document.getElementById('play-filter-type').value;
+
+                return store.questions.filter(q => {
+                    const matchGrade = grade === 'ALL' || (q.grade && q.grade.includes(grade)) || (grade === 'Lớp 10-12' && ['Lớp 10', 'Lớp 11', 'Lớp 12', 'Lớp 10-12'].includes(q.grade));
+                    const matchTopic = topic === 'ALL' || q.topic === topic;
+                    const matchType = type === 'ALL' || q.type === type;
+                    return matchGrade && matchTopic && matchType;
+                });
+            },
+
+            updateFilterStats() {
+                const matched = this.getFilteredQuestions();
+                const totalMatched = matched.length;
+                const limitVal = document.getElementById('play-filter-limit')?.value || 'ALL';
+                const playCount = limitVal === 'ALL' ? totalMatched : Math.min(totalMatched, parseInt(limitVal, 10));
+
+                document.getElementById('lobby-matched-count').textContent = totalMatched;
+                document.getElementById('btn-start-count').textContent = playCount;
+
+                const startBtn = document.getElementById('btn-start-game');
+                if (playCount === 0) {
+                    startBtn.classList.add('opacity-60');
+                } else {
+                    startBtn.classList.remove('opacity-60');
+                }
+            }
+        };
+
+        /**
+         * 7. NAVIGATION CONTROLLER
+         */
+        const app = {
+            currentView: 'home',
+
+            navigate(viewName) {
+                soundManager.playClick();
+                if (this.currentView === 'game' && viewName !== 'game' && game.isPlaying) {
+                    game.confirmQuit(() => this._switchView(viewName));
+                    return;
+                }
+                this._switchView(viewName);
+            },
+
+            _switchView(viewName) {
+                if (game.timerInterval) clearInterval(game.timerInterval);
+                game.isPlaying = false;
+
+                ['home', 'game', 'summary', 'studio'].forEach(v => {
+                    document.getElementById(`view-${v}`).classList.add('hidden');
+                });
+                document.getElementById(`view-${viewName}`).classList.remove('hidden');
+                this.currentView = viewName;
+
+                const navHome = document.getElementById('nav-home');
+                const navStudio = document.getElementById('nav-studio');
+                if (viewName === 'studio') {
+                    navStudio.className = "px-3 sm:px-4 py-2 rounded-xl font-bold text-sm transition flex items-center gap-2 bg-purple-600 text-white shadow-sm cursor-pointer";
+                    navHome.className = "px-3 sm:px-4 py-2 rounded-xl font-bold text-sm transition flex items-center gap-2 bg-white text-slate-700 hover:bg-indigo-50 border border-slate-200 cursor-pointer";
+                    studio.renderList();
+                } else {
+                    navHome.className = "px-3 sm:px-4 py-2 rounded-xl font-bold text-sm transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm cursor-pointer";
+                    navStudio.className = "px-3 sm:px-4 py-2 rounded-xl font-bold text-sm transition flex items-center gap-2 bg-white text-slate-700 hover:bg-purple-50 border border-slate-200 cursor-pointer";
+                    lobby.updateFilterStats();
+                }
+            }
+        };
+
+        /**
+         * 8. GAMEPLAY ENGINE
+         */
+        const game = {
+            isPlaying: false,
+            playerName: "Chiến Binh",
+            queue: [],
+            currentIndex: 0,
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            lives: 3,
+            correctCount: 0,
+            history: [],
+            timerInterval: null,
+            timeLeft: 45,
+            maxTime: 45,
+            answeredCurrent: false,
+
+            tfSelections: [null, null, null, null],
+            matchState: {
+                leftItems: [],
+                rightItems: [],
+                selectedLeft: null,
+                connections: [],
+                colors: ['#4f46e5', '#059669', '#d97706', '#db2777', '#0891b2', '#7c3aed']
+            },
+
+            start() {
+                soundManager.init();
+                soundManager.playClick();
+
+                const nameInput = document.getElementById('player-name-input').value.trim();
+                this.playerName = nameInput || "Chiến Binh Tri Thức";
+
+                let pool = lobby.getFilteredQuestions();
+                if (pool.length === 0) {
+                    ui.toast("Không có câu hỏi nào khớp với bộ lọc hiện tại! Hãy mở rộng bộ lọc hoặc soạn thêm câu hỏi trong Kho Đề.", "warning");
+                    return;
+                }
+
+                let shuffled = this.shuffleArray(JSON.parse(JSON.stringify(pool)));
+                const limitVal = document.getElementById('play-filter-limit')?.value || 'ALL';
+                if (limitVal !== 'ALL') {
+                    shuffled = shuffled.slice(0, parseInt(limitVal, 10));
+                }
+
+                this.queue = shuffled;
+                this.currentIndex = 0;
+                this.score = 0;
+                this.streak = 0;
+                this.maxStreak = 0;
+                this.lives = 3;
+                this.correctCount = 0;
+                this.history = [];
+                this.isPlaying = true;
+
+                app._switchView('game');
+                document.getElementById('hud-player-name').textContent = this.playerName;
+                document.getElementById('hud-total-q').textContent = this.queue.length;
+                this.updateHUD();
+                this.loadQuestion();
+            },
+
+            confirmQuit(callback) {
+                ui.confirm(
+                    "Thoát khỏi trận đấu?",
+                    "Tiến trình và điểm số hiện tại của bạn sẽ không được lưu lại.",
+                    () => {
+                        this.isPlaying = false;
+                        if (this.timerInterval) clearInterval(this.timerInterval);
+                        if (callback) callback();
+                        else app._switchView('home');
+                    }
+                );
+            },
+
+            updateHUD() {
+                document.getElementById('hud-current-q').textContent = this.currentIndex + 1;
+                document.getElementById('hud-score').textContent = this.score;
+
+                const heartsEl = document.getElementById('hud-hearts');
+                let heartsHtml = '';
+                for (let i = 0; i < 3; i++) {
+                    heartsHtml += i < this.lives
+                        ? `<i class="fa-solid fa-heart text-rose-500 transition-transform scale-100"></i>`
+                        : `<i class="fa-regular fa-heart text-slate-300 transition-transform scale-90"></i>`;
+                }
+                heartsEl.innerHTML = heartsHtml;
+
+                const streakBadge = document.getElementById('hud-streak-badge');
+                if (this.streak >= 2) {
+                    streakBadge.classList.remove('hidden');
+                    streakBadge.classList.add('flex');
+                    document.getElementById('hud-streak').textContent = this.streak;
+                } else {
+                    streakBadge.classList.add('hidden');
+                    streakBadge.classList.remove('flex');
+                }
+            },
+
+            startTimer(seconds) {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                this.maxTime = seconds;
+                this.timeLeft = seconds;
+                this.updateTimerUI();
+
+                this.timerInterval = setInterval(() => {
+                    if (this.answeredCurrent) {
+                        clearInterval(this.timerInterval);
+                        return;
+                    }
+                    this.timeLeft--;
+                    this.updateTimerUI();
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timerInterval);
+                        this.handleTimeOut();
+                    }
+                }, 1000);
+            },
+
+            updateTimerUI() {
+                document.getElementById('hud-timer-text').textContent = this.timeLeft;
+                const pct = Math.max(0, (this.timeLeft / this.maxTime) * 100);
+                const bar = document.getElementById('hud-timer-bar');
+                bar.style.width = `${pct}%`;
+                if (pct < 25) bar.className = "bg-rose-500 h-full transition-all duration-300";
+                else if (pct < 50) bar.className = "bg-amber-500 h-full transition-all duration-300";
+                else bar.className = "bg-gradient-to-r from-emerald-500 via-indigo-500 to-purple-500 h-full transition-all duration-300";
+            },
+
+            handleTimeOut() {
+                if (this.answeredCurrent) return;
+                const q = this.queue[this.currentIndex];
+                this.evaluateResult(false, "Hết thời gian trả lời! Hãy chú ý tốc độ ở câu tiếp theo nhé.", q.explanation);
+            },
+
+            loadQuestion() {
+                this.answeredCurrent = false;
+                const q = this.queue[this.currentIndex];
+                const stage = document.getElementById('question-stage');
+                const contentArea = document.getElementById('question-content-area');
+                const feedbackArea = document.getElementById('question-feedback-area');
+
+                stage.classList.remove('animate-pop-in');
+                void stage.offsetWidth;
+                stage.classList.add('animate-pop-in');
+
+                feedbackArea.classList.add('hidden');
+                this.updateHUD();
+
+                const typeLabels = {
+                    'MCQ': '🅰️ Trắc Nghiệm',
+                    'TF': '✅ Đúng / Sai (4 Ý)',
+                    'MATCH': '🔗 Ghép Cột Trực Quan',
+                    'SCENARIO': '💡 Xử Lí Tình Huống'
+                };
+                document.getElementById('hud-q-type-label').textContent = typeLabels[q.type] || 'Câu hỏi';
+                document.getElementById('hud-q-grade').textContent = `${q.grade || 'THCS'} • Chủ đề ${q.topic || 'A-F'}`;
+                document.getElementById('hud-q-lesson').textContent = q.lesson || 'SGK Kết nối tri thức';
+
+                if (q.type === 'MCQ') {
+                    this.startTimer(35);
+                    this.renderMCQ(q, contentArea);
+                } else if (q.type === 'TF') {
+                    this.startTimer(50);
+                    this.renderTF(q, contentArea);
+                } else if (q.type === 'MATCH') {
+                    this.startTimer(60);
+                    this.renderMatch(q, contentArea);
+                } else if (q.type === 'SCENARIO') {
+                    this.startTimer(50);
+                    this.renderScenario(q, contentArea);
+                }
+            },
+
+            renderMCQ(q, container) {
+                const letters = ['A', 'B', 'C', 'D'];
+                const colors = [
+                    'hover:border-blue-500 hover:bg-blue-50/70',
+                    'hover:border-emerald-500 hover:bg-emerald-50/70',
+                    'hover:border-amber-500 hover:bg-amber-50/70',
+                    'hover:border-purple-500 hover:bg-purple-50/70'
+                ];
+                const badgeColors = [
+                    'bg-blue-100 text-blue-700',
+                    'bg-emerald-100 text-emerald-700',
+                    'bg-amber-100 text-amber-700',
+                    'bg-purple-100 text-purple-700'
+                ];
+
+                let optionsHtml = q.options.map((opt, idx) => `
+                    <button onclick="game.submitMCQ(${idx})" id="mcq-opt-${idx}" class="mcq-option-btn group w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-white transition-all flex items-center gap-4 cursor-pointer ${colors[idx]}">
+                        <span class="w-10 h-10 rounded-xl ${badgeColors[idx]} font-game font-black text-lg flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                            ${letters[idx]}
+                        </span>
+                        <span class="font-semibold text-slate-800 text-base sm:text-lg leading-snug">${opt}</span>
+                    </button>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="mb-6">
+                        <h3 class="font-game font-extrabold text-xl sm:text-2xl text-slate-800 leading-relaxed">
+                            ${q.question}
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                        ${optionsHtml}
+                    </div>
+                `;
+            },
+
+            submitMCQ(selectedIndex) {
+                if (this.answeredCurrent) return;
+                const q = this.queue[this.currentIndex];
+                const correctIdx = Number(q.correctIndex);
+                const isCorrect = Number(selectedIndex) === correctIdx;
+
+                document.querySelectorAll('.mcq-option-btn').forEach((btn, idx) => {
+                    btn.disabled = true;
+                    btn.classList.remove('cursor-pointer');
+                    if (idx === correctIdx) {
+                        btn.className = "mcq-option-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-4 shadow-md";
+                        btn.querySelector('span:first-child').className = "w-10 h-10 rounded-xl bg-emerald-600 text-white font-game font-black text-lg flex items-center justify-center shrink-0";
+                    } else if (idx === Number(selectedIndex) && !isCorrect) {
+                        btn.className = "mcq-option-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-rose-500 bg-rose-50 flex items-center gap-4 animate-shake";
+                        btn.querySelector('span:first-child').className = "w-10 h-10 rounded-xl bg-rose-600 text-white font-game font-black text-lg flex items-center justify-center shrink-0";
+                    } else {
+                        btn.classList.add('opacity-50');
+                    }
+                });
+
+                this.evaluateResult(isCorrect, isCorrect ? "Chính xác! Bạn nắm rất vững kiến thức SGK." : "Chưa chính xác! Đáp án đúng đã được đánh dấu màu xanh.", q.explanation);
+            },
+
+            renderTF(q, container) {
+                this.tfSelections = new Array(q.statements.length).fill(null);
+                const labels = ['a)', 'b)', 'c)', 'd)'];
+
+                let rowsHtml = q.statements.map((stmt, idx) => `
+                    <div id="tf-row-${idx}" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
+                        <div class="flex items-start gap-3 flex-1">
+                            <span class="font-game font-black text-indigo-600 text-base mt-0.5">${labels[idx] || (idx+1)+')'}</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base leading-snug">${stmt.text}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <button type="button" onclick="game.selectTF(${idx}, true)" id="tf-btn-${idx}-true" class="px-4 py-2 rounded-xl font-bold text-sm border-2 border-slate-300 bg-white text-slate-600 hover:border-emerald-500 hover:text-emerald-700 transition cursor-pointer">
+                                <i class="fa-solid fa-check mr-1"></i> Đúng
+                            </button>
+                            <button type="button" onclick="game.selectTF(${idx}, false)" id="tf-btn-${idx}-false" class="px-4 py-2 rounded-xl font-bold text-sm border-2 border-slate-300 bg-white text-slate-600 hover:border-rose-500 hover:text-rose-700 transition cursor-pointer">
+                                <i class="fa-solid fa-xmark mr-1"></i> Sai
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="mb-5">
+                        <h3 class="font-game font-extrabold text-xl sm:text-2xl text-slate-800 leading-relaxed">
+                            ${q.question}
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Đánh giá từng ý <strong>a, b, c, d</strong> là Đúng hay Sai (theo chuẩn Công văn 7991) rồi bấm Xác nhận.</p>
+                    </div>
+                    <div class="space-y-3 mb-6">
+                        ${rowsHtml}
+                    </div>
+                    <div class="flex justify-center">
+                        <button id="submit-tf-btn" onclick="game.submitTF()" class="btn-3d btn-3d-primary px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-game font-black text-base cursor-pointer">
+                            <i class="fa-solid fa-check-double mr-2"></i> XÁC NHẬN ĐÁP ÁN
+                        </button>
+                    </div>
+                `;
+            },
+
+            selectTF(idx, val) {
+                if (this.answeredCurrent) return;
+                soundManager.playClick();
+                this.tfSelections[idx] = val;
+
+                const trueBtn = document.getElementById(`tf-btn-${idx}-true`);
+                const falseBtn = document.getElementById(`tf-btn-${idx}-false`);
+
+                if (val === true) {
+                    trueBtn.className = "px-4 py-2 rounded-xl font-bold text-sm border-2 border-emerald-600 bg-emerald-600 text-white shadow-sm transition cursor-pointer";
+                    falseBtn.className = "px-4 py-2 rounded-xl font-bold text-sm border-2 border-slate-300 bg-white text-slate-600 hover:border-rose-500 transition cursor-pointer";
+                } else {
+                    falseBtn.className = "px-4 py-2 rounded-xl font-bold text-sm border-2 border-rose-600 bg-rose-600 text-white shadow-sm transition cursor-pointer";
+                    trueBtn.className = "px-4 py-2 rounded-xl font-bold text-sm border-2 border-slate-300 bg-white text-slate-600 hover:border-emerald-500 transition cursor-pointer";
+                }
+            },
+
+            submitTF() {
+                if (this.answeredCurrent) return;
+                if (this.tfSelections.includes(null)) {
+                    ui.toast("Bạn hãy chọn Đúng hoặc Sai cho cả 4 mệnh đề a, b, c, d trước khi xác nhận!", "warning");
+                    return;
+                }
+
+                const q = this.queue[this.currentIndex];
+                let correctItems = 0;
+                const labels = ['a)', 'b)', 'c)', 'd)'];
+
+                q.statements.forEach((stmt, idx) => {
+                    const userVal = this.tfSelections[idx];
+                    const row = document.getElementById(`tf-row-${idx}`);
+                    document.getElementById(`tf-btn-${idx}-true`).disabled = true;
+                    document.getElementById(`tf-btn-${idx}-false`).disabled = true;
+
+                    const isItemCorrect = userVal === stmt.isTrue;
+                    if (isItemCorrect) {
+                        correctItems++;
+                        row.className = "p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+                    } else {
+                        row.className = "p-4 rounded-2xl border-2 border-rose-500 bg-rose-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-shake";
+                    }
+
+                    // Hiển thị nhãn đáp án chuẩn cho từng mệnh đề sau khi nộp bài
+                    const textWrapper = row.querySelector('div:first-child');
+                    if (textWrapper) {
+                        const badgeHtml = `<span class="inline-block ml-2 px-2 py-0.5 rounded text-xs font-extrabold ${stmt.isTrue ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Đáp án ${labels[idx]}: ${stmt.isTrue ? 'Đúng' : 'Sai'}</span>`;
+                        textWrapper.querySelector('span:last-child').insertAdjacentHTML('beforeend', badgeHtml);
+                    }
+                });
+
+                document.getElementById('submit-tf-btn').classList.add('hidden');
+                const total = q.statements.length;
+                // Quy tắc tính điểm Công văn 7991: đúng 1 ý = 10%, 2 ý = 25%, 3 ý = 50%, 4 ý = 100%
+                const scoreRatioMap = { 0: 0, 1: 0.1, 2: 0.25, 3: 0.5, 4: 1.0 };
+                const ratio = scoreRatioMap[correctItems] ?? (correctItems / total);
+                const isPass = correctItems >= 3;
+
+                const summaryMsg = `Bạn đạt ${correctItems}/${total} mệnh đề chính xác (${Math.round(ratio * 100)}% điểm câu theo CV 7991).`;
+                this.evaluateResult(isPass, summaryMsg, q.explanation, ratio);
+            },
+
+            renderMatch(q, container) {
+                const leftItems = q.pairs.map((p, i) => ({ id: i, text: p.left }));
+                const rightItems = this.shuffleArray(q.pairs.map((p, i) => ({ id: i, text: p.right })));
+
+                this.matchState = {
+                    leftItems,
+                    rightItems,
+                    selectedLeft: null,
+                    connections: [],
+                    colors: ['#4f46e5', '#059669', '#d97706', '#db2777', '#0891b2', '#7c3aed']
+                };
+
+                container.innerHTML = `
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-game font-extrabold text-xl sm:text-2xl text-slate-800">
+                                ${q.question}
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Nhấp chọn 1 thẻ ở <strong>Cột A (Trái)</strong>, sau đó nhấp thẻ tương ứng ở <strong>Cột B (Phải)</strong> để nối dây.</p>
+                        </div>
+                        <button type="button" onclick="game.resetMatchConnections()" id="reset-match-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-rotate-left"></i> Hủy nối / Nối lại
+                        </button>
+                    </div>
+
+                    <div id="match-board" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch my-4 select-none">
+                        <div class="md:col-span-5 flex flex-col justify-between gap-3 z-10" id="match-left-col">
+                            ${leftItems.map((item, idx) => `
+                                <button type="button" onclick="game.clickMatchLeft(${idx})" id="match-left-${idx}" class="match-card-left w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 font-bold text-slate-800 text-sm sm:text-base transition-all shadow-sm flex items-center justify-between gap-2 cursor-pointer">
+                                    <span>${item.text}</span>
+                                    <span class="w-3.5 h-3.5 rounded-full bg-slate-300 shrink-0 dot-indicator"></span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div class="hidden md:block md:col-span-2 relative">
+                            <svg id="match-svg" class="w-full h-full overflow-visible pointer-events-none"></svg>
+                        </div>
+
+                        <div class="md:col-span-5 flex flex-col justify-between gap-3 z-10" id="match-right-col">
+                            ${rightItems.map((item, idx) => `
+                                <button type="button" onclick="game.clickMatchRight(${idx})" id="match-right-${idx}" class="match-card-right w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 font-semibold text-slate-700 text-sm sm:text-base transition-all shadow-sm flex items-center gap-2.5 cursor-pointer">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-slate-300 shrink-0 dot-indicator"></span>
+                                    <span>${item.text}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center mt-5">
+                        <button id="submit-match-btn" onclick="game.submitMatch()" class="btn-3d btn-3d-primary px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-game font-black text-base cursor-pointer">
+                            <i class="fa-solid fa-link mr-2"></i> KIỂM TRA KẾT QUẢ NỐI
+                        </button>
+                    </div>
+                `;
+
+                window.addEventListener('resize', this.drawMatchLinesBound);
+            },
+
+            drawMatchLinesBound() {
+                if (game.isPlaying && game.queue[game.currentIndex]?.type === 'MATCH') {
+                    game.drawMatchLines();
+                }
+            },
+
+            clickMatchLeft(leftIdx) {
+                if (this.answeredCurrent) return;
+                soundManager.playClick();
+                if (this.matchState.selectedLeft === leftIdx) {
+                    this.matchState.selectedLeft = null;
+                } else {
+                    this.matchState.connections = this.matchState.connections.filter(c => c.leftIdx !== leftIdx);
+                    this.matchState.selectedLeft = leftIdx;
+                }
+                this.updateMatchVisuals();
+            },
+
+            clickMatchRight(rightIdx) {
+                if (this.answeredCurrent) return;
+                if (this.matchState.selectedLeft === null) {
+                    ui.toast("Hãy nhấp chọn 1 thẻ ở Cột A (bên trái) trước!", "info");
+                    return;
+                }
+                soundManager.playSelect();
+
+                const leftIdx = this.matchState.selectedLeft;
+                this.matchState.connections = this.matchState.connections.filter(
+                    c => c.leftIdx !== leftIdx && c.rightIdx !== rightIdx
+                );
+
+                const color = this.matchState.colors[leftIdx % this.matchState.colors.length];
+                this.matchState.connections.push({ leftIdx, rightIdx, color });
+                this.matchState.selectedLeft = null;
+                this.updateMatchVisuals();
+            },
+
+            resetMatchConnections() {
+                if (this.answeredCurrent) return;
+                soundManager.playClick();
+                this.matchState.connections = [];
+                this.matchState.selectedLeft = null;
+                this.updateMatchVisuals();
+            },
+
+            updateMatchVisuals() {
+                const { leftItems, rightItems, selectedLeft, connections } = this.matchState;
+
+                leftItems.forEach((_, idx) => {
+                    const el = document.getElementById(`match-left-${idx}`);
+                    const dot = el.querySelector('.dot-indicator');
+                    const conn = connections.find(c => c.leftIdx === idx);
+
+                    if (selectedLeft === idx) {
+                        el.style.borderColor = '#4f46e5';
+                        el.style.backgroundColor = '#eef2ff';
+                        el.classList.add('ring-2', 'ring-indigo-300');
+                        dot.style.backgroundColor = '#4f46e5';
+                    } else if (conn) {
+                        el.style.borderColor = conn.color;
+                        el.style.backgroundColor = `${conn.color}14`;
+                        el.classList.remove('ring-2', 'ring-indigo-300');
+                        dot.style.backgroundColor = conn.color;
+                    } else {
+                        el.style.borderColor = '#e2e8f0';
+                        el.style.backgroundColor = '#ffffff';
+                        el.classList.remove('ring-2', 'ring-indigo-300');
+                        dot.style.backgroundColor = '#cbd5e1';
+                    }
+                });
+
+                rightItems.forEach((_, idx) => {
+                    const el = document.getElementById(`match-right-${idx}`);
+                    const dot = el.querySelector('.dot-indicator');
+                    const conn = connections.find(c => c.rightIdx === idx);
+
+                    if (conn) {
+                        el.style.borderColor = conn.color;
+                        el.style.backgroundColor = `${conn.color}14`;
+                        dot.style.backgroundColor = conn.color;
+                    } else {
+                        el.style.borderColor = '#e2e8f0';
+                        el.style.backgroundColor = '#ffffff';
+                        dot.style.backgroundColor = '#cbd5e1';
+                    }
+                });
+
+                this.drawMatchLines();
+            },
+
+            drawMatchLines() {
+                const svg = document.getElementById('match-svg');
+                if (!svg) return;
+                const svgRect = svg.getBoundingClientRect();
+                if (svgRect.width === 0) return;
+
+                let paths = '';
+                this.matchState.connections.forEach(conn => {
+                    const leftEl = document.getElementById(`match-left-${conn.leftIdx}`);
+                    const rightEl = document.getElementById(`match-right-${conn.rightIdx}`);
+                    if (!leftEl || !rightEl) return;
+
+                    const lRect = leftEl.getBoundingClientRect();
+                    const rRect = rightEl.getBoundingClientRect();
+
+                    const x1 = 0;
+                    const y1 = lRect.top + lRect.height / 2 - svgRect.top;
+                    const x2 = svgRect.width;
+                    const y2 = rRect.top + rRect.height / 2 - svgRect.top;
+
+                    const cp1x = x1 + svgRect.width * 0.45;
+                    const cp2x = x2 - svgRect.width * 0.45;
+
+                    paths += `<path d="M ${x1} ${y1} C ${cp1x} ${y1}, ${cp2x} ${y2}, ${x2} ${y2}" stroke="${conn.color}" stroke-width="4" fill="none" stroke-linecap="round" />`;
+                });
+                svg.innerHTML = paths;
+            },
+
+            submitMatch() {
+                if (this.answeredCurrent) return;
+                const { leftItems, rightItems, connections } = this.matchState;
+
+                if (connections.length < leftItems.length) {
+                    ui.toast(`Bạn mới nối ${connections.length}/${leftItems.length} cặp. Hãy nối đủ tất cả các cặp nhé!`, "warning");
+                    return;
+                }
+
+                let correctPairs = 0;
+                connections.forEach(conn => {
+                    const leftId = leftItems[conn.leftIdx].id;
+                    const rightId = rightItems[conn.rightIdx].id;
+                    const leftEl = document.getElementById(`match-left-${conn.leftIdx}`);
+                    const rightEl = document.getElementById(`match-right-${conn.rightIdx}`);
+
+                    if (leftId === rightId) {
+                        correctPairs++;
+                        conn.color = '#10b981';
+                        leftEl.style.borderColor = '#10b981';
+                        leftEl.style.backgroundColor = '#ecfdf5';
+                        rightEl.style.borderColor = '#10b981';
+                        rightEl.style.backgroundColor = '#ecfdf5';
+                    } else {
+                        conn.color = '#f43f5e';
+                        leftEl.style.borderColor = '#f43f5e';
+                        leftEl.style.backgroundColor = '#fff1f2';
+                        rightEl.style.borderColor = '#f43f5e';
+                        rightEl.style.backgroundColor = '#fff1f2';
+                    }
+                });
+
+                this.drawMatchLines();
+                document.getElementById('submit-match-btn').classList.add('hidden');
+                document.getElementById('reset-match-btn').classList.add('hidden');
+
+                const q = this.queue[this.currentIndex];
+                const isSuccess = correctPairs === leftItems.length;
+                this.evaluateResult(isSuccess, `Bạn đã ghép đúng ${correctPairs}/${leftItems.length} cặp khái niệm!`, q.explanation, correctPairs / leftItems.length);
+            },
+
+            renderScenario(q, container) {
+                const iconClass = q.icon || 'fa-lightbulb';
+                const letters = ['A', 'B', 'C', 'D'];
+
+                let optionsHtml = q.options.map((opt, idx) => `
+                    <button onclick="game.submitScenario(${idx})" id="scen-opt-${idx}" class="scen-option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-purple-500 hover:bg-purple-50/60 transition-all flex items-start gap-3.5 cursor-pointer">
+                        <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 font-game font-black text-sm flex items-center justify-center shrink-0 mt-0.5">
+                            ${letters[idx]}
+                        </span>
+                        <span class="font-semibold text-slate-800 text-sm sm:text-base leading-snug">${opt}</span>
+                    </button>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="bg-gradient-to-r from-purple-50 to-indigo-50 border-l-4 border-purple-600 p-4 sm:p-5 rounded-2xl mb-5 flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md">
+                            <i class="fa-solid ${iconClass}"></i>
+                        </div>
+                        <div class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium">
+                            ${q.context}
+                        </div>
+                    </div>
+                    <h3 class="font-game font-extrabold text-lg sm:text-xl text-slate-800 mb-4">
+                        ${q.question}
+                    </h3>
+                    <div class="space-y-3">
+                        ${optionsHtml}
+                    </div>
+                `;
+            },
+
+            submitScenario(selectedIndex) {
+                if (this.answeredCurrent) return;
+                const q = this.queue[this.currentIndex];
+                const correctIdx = Number(q.correctIndex);
+                const isCorrect = Number(selectedIndex) === correctIdx;
+
+                document.querySelectorAll('.scen-option-btn').forEach((btn, idx) => {
+                    btn.disabled = true;
+                    btn.classList.remove('cursor-pointer');
+                    if (idx === correctIdx) {
+                        btn.className = "scen-option-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-start gap-3.5 shadow-md";
+                        btn.querySelector('span:first-child').className = "w-8 h-8 rounded-lg bg-emerald-600 text-white font-game font-black text-sm flex items-center justify-center shrink-0 mt-0.5";
+                    } else if (idx === Number(selectedIndex) && !isCorrect) {
+                        btn.className = "scen-option-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 flex items-start gap-3.5 animate-shake";
+                        btn.querySelector('span:first-child').className = "w-8 h-8 rounded-lg bg-rose-600 text-white font-game font-black text-sm flex items-center justify-center shrink-0 mt-0.5";
+                    } else {
+                        btn.classList.add('opacity-50');
+                    }
+                });
+
+                this.evaluateResult(isCorrect, isCorrect ? "Xử lí tình huống xuất sắc! Quyết định an toàn và văn minh." : "Chưa tối ưu! Hãy xem phân tích hệ quả bên dưới.", q.explanation);
+            },
+
+            evaluateResult(isSuccess, titleMsg, explanation, ratio = 1) {
+                this.answeredCurrent = true;
+                if (this.timerInterval) clearInterval(this.timerInterval);
+
+                const q = this.queue[this.currentIndex];
+                const feedbackArea = document.getElementById('question-feedback-area');
+                const feedbackBox = document.getElementById('feedback-box');
+                const feedbackIcon = document.getElementById('feedback-icon');
+                const feedbackTitle = document.getElementById('feedback-title');
+                const feedbackExp = document.getElementById('feedback-explanation');
+
+                let earnedXP = 0;
+                if (isSuccess) {
+                    soundManager.playCorrect();
+                    this.streak++;
+                    if (this.streak > this.maxStreak) this.maxStreak = this.streak;
+                    this.correctCount++;
+
+                    const baseXP = 100;
+                    const timeBonus = Math.round((this.timeLeft / this.maxTime) * 30);
+                    const streakBonus = (this.streak - 1) * 15;
+                    earnedXP = Math.round((baseXP + timeBonus + streakBonus) * ratio);
+                    this.score += earnedXP;
+
+                    feedbackBox.className = "p-4 sm:p-5 rounded-2xl mb-4 flex items-start gap-4 bg-emerald-50 border-2 border-emerald-200 text-emerald-900";
+                    feedbackIcon.className = "w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md";
+                    feedbackIcon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                    feedbackTitle.textContent = `${titleMsg} (+${earnedXP} XP)`;
+                } else {
+                    soundManager.playWrong();
+                    this.streak = 0;
+                    this.lives = Math.max(0, this.lives - 1);
+
+                    feedbackBox.className = "p-4 sm:p-5 rounded-2xl mb-4 flex items-start gap-4 bg-rose-50 border-2 border-rose-200 text-rose-900";
+                    feedbackIcon.className = "w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md";
+                    feedbackIcon.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+                    feedbackTitle.textContent = titleMsg;
+                }
+
+                if (q.type === 'SCENARIO') {
+                    feedbackExp.innerHTML = `
+                        <div class="space-y-1.5">
+                            <div><strong class="text-indigo-800"><i class="fa-solid fa-magnifying-glass-chart mr-1"></i>Phân tích hệ quả:</strong> ${explanation || "Lựa chọn an toàn giúp bảo vệ dữ liệu và tôn trọng pháp luật trên môi trường số."}</div>
+                            <div><strong class="text-purple-800"><i class="fa-solid fa-graduation-cap mr-1"></i>Bài học sư phạm (${q.grade || 'KNTT'} - ${q.lesson || 'SGK'}):</strong> Luôn suy nghĩ kĩ trước khi thao tác trên mạng, tuân thủ quy tắc an toàn số và văn hóa ứng xử văn minh.</div>
+                        </div>
+                    `;
+                } else {
+                    feedbackExp.innerHTML = `<strong>Kiến thức SGK KNTT:</strong> ${explanation || "Hãy ghi nhớ kiến thức này cho các thử thách tiếp theo!"}`;
+                }
+                feedbackArea.classList.remove('hidden');
+                this.updateHUD();
+
+                this.history.push({
+                    question: q.question,
+                    grade: q.grade || 'THCS',
+                    isSuccess,
+                    earnedXP
+                });
+
+                const nextBtn = document.getElementById('next-question-btn');
+                if (this.lives <= 0 || this.currentIndex >= this.queue.length - 1) {
+                    nextBtn.innerHTML = `<span>XEM BẢNG TỔNG KẾT</span> <i class="fa-solid fa-flag-checkered"></i>`;
+                } else {
+                    nextBtn.innerHTML = `<span>CÂU TIẾP THEO</span> <i class="fa-solid fa-arrow-right"></i>`;
+                }
+            },
+
+            nextQuestion() {
+                soundManager.playClick();
+                if (this.lives <= 0 || this.currentIndex >= this.queue.length - 1) {
+                    this.finishGame();
+                    return;
+                }
+                this.currentIndex++;
+                this.loadQuestion();
+            },
+
+            finishGame() {
+                this.isPlaying = false;
+                app._switchView('summary');
+
+                const totalPlayed = this.history.length;
+                const accuracy = totalPlayed > 0 ? Math.round((this.correctCount / totalPlayed) * 100) : 0;
+
+                document.getElementById('summary-player').textContent = this.playerName;
+                document.getElementById('summary-score').textContent = this.score;
+                document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
+                document.getElementById('summary-max-streak').textContent = `${this.maxStreak}x`;
+                document.getElementById('summary-correct-count').textContent = `${this.correctCount}/${totalPlayed}`;
+
+                const badge = document.getElementById('summary-rank-badge');
+                const title = document.getElementById('summary-title');
+
+                if (accuracy >= 80 && this.lives > 0) {
+                    soundManager.playVictory();
+                    badge.textContent = "HUYỀN THOẠI TRI THỨC SỐ";
+                    title.textContent = "Chiến Thắng Rực Rỡ!";
+                    if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                } else if (accuracy >= 50) {
+                    soundManager.playVictory();
+                    badge.textContent = "CHIẾN BINH XUẤT SẮC";
+                    title.textContent = "Hoàn Thành Thử Thách!";
+                    if (typeof confetti === 'function') confetti({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
+                } else {
+                    badge.textContent = "TẬP SỰ NỖ LỰC";
+                    title.textContent = "Cố Gắng Ôn Tập Thêm Nhé!";
+                }
+
+                const reviewList = document.getElementById('summary-review-list');
+                reviewList.innerHTML = this.history.map((item, idx) => `
+                    <div class="p-3.5 rounded-xl border ${item.isSuccess ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'} flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 h-7 rounded-lg ${item.isSuccess ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                ${idx + 1}
+                            </span>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-extrabold uppercase text-slate-400">${item.grade}</span>
+                                <p class="text-sm font-semibold text-slate-800 truncate">${item.question}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 ${item.isSuccess ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                            ${item.isSuccess ? `+${item.earnedXP} XP` : 'Chưa đạt'}
+                        </span>
+                    </div>
+                `).join('');
+            },
+
+            shuffleArray(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+        };
+
+        /**
+         * 9. KHO ĐỀ & QUẢN LÝ CÂU HỎI THỦ CÔNG (STUDIO)
+         */
+        const studio = {
+            currentTab: 'ai',
+
+            switchTab(tab) {
+                soundManager.playClick();
+                this.currentTab = tab;
+                ['ai', 'manage', 'io'].forEach(t => {
+                    const panel = document.getElementById(`studio-tab-${t}`);
+                    const btn = document.getElementById(`tab-btn-${t}`);
+                    if (panel) panel.classList.toggle('hidden', t !== tab);
+                    if (btn) {
+                        btn.className = t === tab
+                            ? "px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 bg-purple-600 text-white shadow-sm transition cursor-pointer"
+                            : "px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+                    }
+                });
+                if (tab === 'manage') {
+                    this.renderList();
+                }
+            },
+
+            renderList() {
+                const container = document.getElementById('studio-questions-container');
+                if (!container) return;
+
+                const keyword = (document.getElementById('studio-search-input')?.value || '').trim().toLowerCase();
+                const gradeFilter = document.getElementById('studio-filter-grade')?.value || 'ALL';
+                const typeFilter = document.getElementById('studio-filter-type')?.value || 'ALL';
+
+                const filtered = store.questions.filter(q => {
+                    const matchGrade = gradeFilter === 'ALL'
+                        || (q.grade && q.grade.includes(gradeFilter))
+                        || (gradeFilter === 'Lớp 10-12' && ['Lớp 10', 'Lớp 11', 'Lớp 12', 'Lớp 10-12'].includes(q.grade));
+                    const matchType = typeFilter === 'ALL' || q.type === typeFilter;
+                    const matchKeyword = !keyword
+                        || (q.question && q.question.toLowerCase().includes(keyword))
+                        || (q.lesson && q.lesson.toLowerCase().includes(keyword))
+                        || (q.context && q.context.toLowerCase().includes(keyword));
+                    return matchGrade && matchType && matchKeyword;
+                });
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-12 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+                            <i class="fa-regular fa-folder-open text-4xl text-slate-300 mb-3"></i>
+                            <p class="font-bold text-slate-600">Không tìm thấy câu hỏi nào phù hợp với bộ lọc.</p>
+                            <p class="text-xs text-slate-400 mt-1">Hãy thử thay đổi từ khóa tìm kiếm hoặc bấm "Thêm Câu Hỏi Mới".</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const typeBadges = {
+                    MCQ: { label: '🅰️ Trắc nghiệm', cls: 'bg-blue-100 text-blue-700' },
+                    TF: { label: '✅ Đúng/Sai 4 ý', cls: 'bg-emerald-100 text-emerald-700' },
+                    MATCH: { label: '🔗 Ghép cột', cls: 'bg-amber-100 text-amber-800' },
+                    SCENARIO: { label: '💡 Tình huống', cls: 'bg-purple-100 text-purple-700' }
+                };
+
+                container.innerHTML = filtered.map((q, idx) => {
+                    const badge = typeBadges[q.type] || { label: q.type, cls: 'bg-slate-100 text-slate-700' };
+                    let previewHtml = '';
+                    if ((q.type === 'MCQ' || q.type === 'SCENARIO') && Array.isArray(q.options)) {
+                        const letters = ['A', 'B', 'C', 'D'];
+                        const cIdx = Number(q.correctIndex);
+                        previewHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2 text-xs">
+                            ${q.options.map((opt, i) => `
+                                <div class="px-2.5 py-1 rounded-lg ${i === cIdx ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'bg-slate-50 text-slate-600'}">
+                                    <strong>${letters[i]}.</strong> ${opt} ${i === cIdx ? '<span class="ml-1 text-emerald-600">✓</span>' : ''}
+                                </div>
+                            `).join('')}
+                        </div>`;
+                    } else if (q.type === 'TF' && Array.isArray(q.statements)) {
+                        const labels = ['a)', 'b)', 'c)', 'd)'];
+                        previewHtml = `<div class="space-y-1 mt-2 text-xs">
+                            ${q.statements.map((s, i) => `
+                                <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700">
+                                    <span><strong>${labels[i] || ''}</strong> ${s.text}</span>
+                                    <span class="px-2 py-0.5 rounded font-bold shrink-0 ${s.isTrue ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${s.isTrue ? 'Đúng' : 'Sai'}</span>
+                                </div>
+                            `).join('')}
+                        </div>`;
+                    } else if (q.type === 'MATCH' && Array.isArray(q.pairs)) {
+                        previewHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2 text-xs">
+                            ${q.pairs.map(p => `
+                                <div class="px-2.5 py-1 rounded-lg bg-amber-50/70 border border-amber-100 text-slate-700">
+                                    <strong>${p.left}</strong> <i class="fa-solid fa-arrow-right text-amber-500 mx-1"></i> ${p.right}
+                                </div>
+                            `).join('')}
+                        </div>`;
+                    }
+
+                    return `
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 transition shadow-sm">
+                            <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                                <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-800 text-white">#${idx + 1}</span>
+                                    <span class="px-2.5 py-0.5 rounded-md ${badge.cls}">${badge.label}</span>
+                                    <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700">${q.grade || 'THCS'} • Chủ đề ${q.topic || 'A'}</span>
+                                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600">${q.lesson || 'SGK KNTT'}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="studio.openManualForm('${q.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer" title="Chỉnh sửa">
+                                        <i class="fa-solid fa-pen-to-square"></i> Sửa
+                                    </button>
+                                    <button type="button" onclick="studio.deleteQuestion('${q.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer" title="Xóa">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            ${q.context ? `<p class="text-xs text-purple-800 bg-purple-50 p-2.5 rounded-xl mb-2 italic">${q.context}</p>` : ''}
+                            <p class="font-bold text-slate-800 text-sm sm:text-base">${q.question}</p>
+                            ${previewHtml}
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            openManualForm(editId = null) {
+                soundManager.playClick();
+                const wrapper = document.getElementById('manual-form-wrapper');
+                const form = document.getElementById('question-form');
+                wrapper.classList.remove('hidden');
+                form.reset();
+
+                if (editId) {
+                    const q = store.questions.find(item => item.id === editId);
+                    if (!q) return;
+                    document.getElementById('form-q-id').value = q.id;
+                    document.getElementById('form-mode-title').textContent = "Chỉnh Sửa Câu Hỏi";
+                    document.getElementById('form-q-type').value = q.type;
+                    document.getElementById('form-q-grade').value = ['Lớp 10', 'Lớp 11', 'Lớp 12'].includes(q.grade) ? 'Lớp 10-12' : (q.grade || 'Lớp 6');
+                    document.getElementById('form-q-topic').value = q.topic || 'A';
+                    document.getElementById('form-q-curriculum').value = q.curriculum || 'GDPT 2018 - KNTT';
+                    document.getElementById('form-q-lesson').value = q.lesson || '';
+                    this.renderDynamicFormFields(q);
+                } else {
+                    document.getElementById('form-q-id').value = '';
+                    document.getElementById('form-mode-title').textContent = "Thêm Câu Hỏi Mới";
+                    this.renderDynamicFormFields(null);
+                }
+                wrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            },
+
+            closeManualForm() {
+                document.getElementById('manual-form-wrapper').classList.add('hidden');
+                document.getElementById('question-form').reset();
+                document.getElementById('form-q-id').value = '';
+            },
+
+            renderDynamicFormFields(editObj = null) {
+                const type = document.getElementById('form-q-type').value;
+                const container = document.getElementById('form-dynamic-fields');
+                const qText = editObj?.question || '';
+                const expText = editObj?.explanation || '';
+
+                let specificHtml = '';
+                if (type === 'MCQ' || type === 'SCENARIO') {
+                    const opts = editObj?.options || ['', '', '', ''];
+                    const parsedIdx = parseInt(editObj?.correctIndex ?? 0, 10);
+                    const correctIdx = (isNaN(parsedIdx) || parsedIdx < 0 || parsedIdx > 3) ? 0 : parsedIdx;
+                    const letters = ['A', 'B', 'C', 'D'];
+                    specificHtml = `
+                        ${type === 'SCENARIO' ? `
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Bối cảnh tình huống thực tế *</label>
+                                <textarea id="f-context" rows="2" required placeholder="Mô tả tình huống học sinh gặp phải..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">${editObj?.context || ''}</textarea>
+                            </div>
+                        ` : ''}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${[0, 1, 2, 3].map(i => `
+                                <div id="f-opt-wrap-${i}" class="p-2.5 rounded-xl border transition ${correctIdx === i ? 'border-emerald-500 bg-emerald-50/70' : 'border-slate-200 bg-white/70'}">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <label class="text-xs font-bold text-slate-700">Phương án ${letters[i]} *</label>
+                                        <button type="button" id="f-opt-badge-${i}" onclick="studio.setCorrectOption(${i})" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition cursor-pointer ${correctIdx === i ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600 hover:bg-emerald-100 hover:text-emerald-700'}">
+                                            ${correctIdx === i ? '✓ Đáp án đúng' : 'Chọn làm đáp án đúng'}
+                                        </button>
+                                    </div>
+                                    <input type="text" id="f-opt-${i}" required value="${(opts[i] || '').replace(/"/g, '&quot;')}" placeholder="Nhập nội dung phương án ${letters[i]}..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Đáp án đúng *</label>
+                            <select id="f-correct" onchange="studio.highlightCorrectOption()" class="w-full sm:w-64 px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50/50 font-bold text-xs text-emerald-900">
+                                ${letters.map((l, i) => `<option value="${i}" ${correctIdx === i ? 'selected' : ''}>Phương án ${l}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                } else if (type === 'TF') {
+                    const stmts = editObj?.statements || [
+                        { text: '', isTrue: true },
+                        { text: '', isTrue: false },
+                        { text: '', isTrue: true },
+                        { text: '', isTrue: false }
+                    ];
+                    const labels = ['a)', 'b)', 'c)', 'd)'];
+                    specificHtml = `
+                        <div class="space-y-2.5">
+                            <label class="block text-xs font-bold text-slate-600">4 Mệnh đề đánh giá Đúng / Sai *</label>
+                            ${[0, 1, 2, 3].map(i => `
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input type="text" id="f-tf-text-${i}" required value="${(stmts[i]?.text || '').replace(/"/g, '&quot;')}" placeholder="Mệnh đề ${labels[i]}..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                                    <select id="f-tf-val-${i}" class="sm:w-32 px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs">
+                                        <option value="true" ${stmts[i]?.isTrue !== false ? 'selected' : ''}>Đúng</option>
+                                        <option value="false" ${stmts[i]?.isTrue === false ? 'selected' : ''}>Sai</option>
+                                    </select>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (type === 'MATCH') {
+                    const pairs = editObj?.pairs || [
+                        { left: '', right: '' },
+                        { left: '', right: '' },
+                        { left: '', right: '' },
+                        { left: '', right: '' }
+                    ];
+                    specificHtml = `
+                        <div class="space-y-2.5">
+                            <label class="block text-xs font-bold text-slate-600">4 Cặp ghép nối tương ứng (Cột A - Cột B) *</label>
+                            ${[0, 1, 2, 3].map(i => `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <input type="text" id="f-m-left-${i}" required value="${(pairs[i]?.left || '').replace(/"/g, '&quot;')}" placeholder="Cột A - Mục ${i + 1}..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                                    <input type="text" id="f-m-right-${i}" required value="${(pairs[i]?.right || '').replace(/"/g, '&quot;')}" placeholder="Cột B - Nội dung nối ${i + 1}..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nội dung câu hỏi / Yêu cầu *</label>
+                        <textarea id="f-question" rows="2" required placeholder="Nhập nội dung câu hỏi..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">${qText}</textarea>
+                    </div>
+                    ${specificHtml}
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Giải thích kiến thức SGK Kết nối tri thức</label>
+                        <textarea id="f-exp" rows="2" placeholder="Nhập lời giải thích ngắn gọn hiển thị sau khi học sinh trả lời..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">${expText}</textarea>
+                    </div>
+                `;
+            },
+
+            setCorrectOption(idx) {
+                const selectEl = document.getElementById('f-correct');
+                if (selectEl) {
+                    selectEl.value = String(idx);
+                    this.highlightCorrectOption();
+                }
+            },
+
+            highlightCorrectOption() {
+                const selectEl = document.getElementById('f-correct');
+                if (!selectEl) return;
+                const activeIdx = parseInt(selectEl.value, 10);
+                [0, 1, 2, 3].forEach(i => {
+                    const wrap = document.getElementById(`f-opt-wrap-${i}`);
+                    const badge = document.getElementById(`f-opt-badge-${i}`);
+                    if (!wrap || !badge) return;
+                    if (i === activeIdx) {
+                        wrap.className = "p-2.5 rounded-xl border transition border-emerald-500 bg-emerald-50/70";
+                        badge.className = "px-2 py-0.5 rounded-md text-[11px] font-bold transition cursor-pointer bg-emerald-600 text-white";
+                        badge.textContent = "✓ Đáp án đúng";
+                    } else {
+                        wrap.className = "p-2.5 rounded-xl border transition border-slate-200 bg-white/70";
+                        badge.className = "px-2 py-0.5 rounded-md text-[11px] font-bold transition cursor-pointer bg-slate-200 text-slate-600 hover:bg-emerald-100 hover:text-emerald-700";
+                        badge.textContent = "Chọn làm đáp án đúng";
+                    }
+                });
+            },
+
+            saveQuestion(e) {
+                e.preventDefault();
+                const id = document.getElementById('form-q-id').value;
+                const type = document.getElementById('form-q-type').value;
+                const grade = document.getElementById('form-q-grade').value;
+                const topic = document.getElementById('form-q-topic').value;
+                const curriculum = document.getElementById('form-q-curriculum').value;
+                const lesson = document.getElementById('form-q-lesson').value.trim() || "Bài học SGK Kết nối tri thức";
+                const question = document.getElementById('f-question').value.trim();
+                const explanation = document.getElementById('f-exp').value.trim();
+
+                let newObj = {
+                    id: id || `q_${Date.now()}`,
+                    type, grade, topic, curriculum, lesson, question, explanation
+                };
+
+                if (type === 'MCQ' || type === 'SCENARIO') {
+                    newObj.options = [0,1,2,3].map(i => document.getElementById(`f-opt-${i}`).value.trim());
+                    newObj.correctIndex = parseInt(document.getElementById('f-correct').value, 10);
+                    if (type === 'SCENARIO') {
+                        newObj.context = document.getElementById('f-context').value.trim();
+                        newObj.icon = 'fa-lightbulb';
+                    }
+                } else if (type === 'TF') {
+                    newObj.statements = [0,1,2,3].map(i => ({
+                        text: document.getElementById(`f-tf-text-${i}`).value.trim(),
+                        isTrue: document.getElementById(`f-tf-val-${i}`).value === 'true'
+                    }));
+                } else if (type === 'MATCH') {
+                    newObj.pairs = [0,1,2,3].map(i => ({
+                        left: document.getElementById(`f-m-left-${i}`).value.trim(),
+                        right: document.getElementById(`f-m-right-${i}`).value.trim()
+                    }));
+                }
+
+                if (id) {
+                    const idx = store.questions.findIndex(q => q.id === id);
+                    if (idx !== -1) store.questions[idx] = newObj;
+                    ui.toast("Đã cập nhật câu hỏi!", "success");
+                } else {
+                    store.questions.unshift(newObj);
+                    ui.toast("Đã thêm câu hỏi mới vào kho!", "success");
+                }
+
+                store.save();
+                this.closeManualForm();
+                this.renderList();
+            },
+
+            deleteQuestion(id) {
+                ui.confirm("Xóa câu hỏi này?", "Câu hỏi sẽ bị xóa khỏi bộ đề hiện tại.", () => {
+                    store.questions = store.questions.filter(q => q.id !== id);
+                    store.save();
+                    this.renderList();
+                    ui.toast("Đã xóa câu hỏi!", "success");
+                });
+            },
+
+            resetToDefault() {
+                ui.confirm("Khôi phục bộ đề chuẩn KNTT?", "Toàn bộ câu hỏi hiện tại sẽ được thay thế bằng 16 câu hỏi chuẩn SGK Tin học 6, 7, 8, 9 Kết nối tri thức.", () => {
+                    store.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+                    store.deckTitle = DEFAULT_DECK_TITLE;
+                    store.save();
+                    this.renderList();
+                    ui.toast("Đã khôi phục bộ đề chuẩn Kết nối tri thức!", "success");
+                });
+            },
+
+            exportJSON() {
+                const dataStr = JSON.stringify({
+                    title: store.deckTitle,
+                    curriculum: "GDPT 2018 / Mở rộng 2028 - Kết nối tri thức",
+                    exportedAt: new Date().toISOString(),
+                    questions: store.questions
+                }, null, 2);
+                const blob = new Blob([dataStr], { type: "application/json;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `de-tin-hoc-kntt-${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                ui.toast("Đã xuất tệp JSON thành công!", "success");
+            },
+
+            exportCSV() {
+                // Xuất CSV chuẩn UTF-8 BOM (\uFEFF) để Excel hiển thị tiếng Việt chuẩn 100%
+                const headers = ["STT", "Khoi_Lop", "Chu_De", "Bai_Hoc_KNTT", "Dang_Cau_Hoi", "Noi_Dung_Cau_Hoi", "Chi_Tiet_Dap_An", "Giai_Thich"];
+                const rows = store.questions.map((q, i) => {
+                    let detail = "";
+                    if (q.type === 'MCQ' || q.type === 'SCENARIO') {
+                        detail = q.options.map((o, idx) => `${['A','B','C','D'][idx]}. ${o}${idx === q.correctIndex ? ' [ĐÚNG]' : ''}`).join(' | ');
+                    } else if (q.type === 'TF') {
+                        detail = q.statements.map((s, idx) => `${['a','b','c','d'][idx]}) ${s.text} [${s.isTrue ? 'Đúng' : 'Sai'}]`).join(' | ');
+                    } else if (q.type === 'MATCH') {
+                        detail = q.pairs.map(p => `${p.left} -> ${p.right}`).join(' | ');
+                    }
+                    return [
+                        i + 1,
+                        q.grade || '',
+                        q.topic || '',
+                        q.lesson || '',
+                        q.type,
+                        q.question,
+                        detail,
+                        q.explanation || ''
+                    ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+                });
+
+                const csvContent = "\uFEFF" + [headers.join(','), ...rows].join('\n');
+                const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ngan-hang-cau-hoi-kntt-${Date.now()}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                ui.toast("Đã xuất file CSV (Excel UTF-8 BOM) thành công!", "success");
+            },
+
+            handleFileUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('import-raw-text').value = e.target.result;
+                    ui.toast("Đã đọc nội dung tệp JSON! Hãy bấm Nạp thêm hoặc Thay thế.", "info");
+                };
+                reader.readAsText(file);
+            },
+
+            importFromText(replaceAll) {
+                const raw = document.getElementById('import-raw-text').value.trim();
+                if (!raw) {
+                    ui.toast("Vui lòng dán chuỗi JSON hoặc chọn tệp trước!", "warning");
+                    return;
+                }
+                try {
+                    const parsed = JSON.parse(raw);
+                    const arr = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+                    if (!Array.isArray(arr) || arr.length === 0) throw new Error("Empty array");
+
+                    const imported = arr.map((q, i) => store.normalizeQuestion({
+                        ...q,
+                        id: q.id || `imp_${Date.now()}_${i}`,
+                        grade: q.grade || "Lớp 6",
+                        topic: q.topic || "A",
+                        curriculum: q.curriculum || "GDPT 2018 - KNTT"
+                    }));
+
+                    if (replaceAll) {
+                        store.questions = imported;
+                        store.deckTitle = parsed.title || "Bộ đề Kết nối tri thức nhập từ JSON";
+                    } else {
+                        store.questions = [...imported, ...store.questions];
+                    }
+                    store.save();
+                    document.getElementById('import-raw-text').value = '';
+                    ui.toast(`Đã nhập thành công ${imported.length} câu hỏi!`, "success");
+                    this.switchTab('manage');
+                } catch (e) {
+                    ui.toast("Chuỗi JSON không hợp lệ! Vui lòng kiểm tra lại định dạng.", "error");
+                }
+            }
+        };
+
+        /**
+         * 10. TRỢ LÝ AI GEMINI 3.5 & SMART TEMPLATE GENERATOR
+         */
+        const aiGenerator = {
+            init() {
+                const savedKey = localStorage.getItem(GEMINI_API_KEY_STORAGE);
+                if (savedKey) {
+                    document.getElementById('custom-gemini-key').value = savedKey;
+                }
+
+                const savedModel = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-3.5-flash';
+                const savedCustomModel = localStorage.getItem(GEMINI_CUSTOM_MODEL_STORAGE) || '';
+                const selectEl = document.getElementById('gemini-model-select');
+                const customInput = document.getElementById('custom-gemini-model');
+
+                if (selectEl) {
+                    selectEl.value = savedModel;
+                }
+                if (customInput) {
+                    customInput.value = savedCustomModel;
+                }
+                this.toggleCustomModelInput();
+                this.onGradeChange();
+            },
+
+            onModelSelectChange() {
+                this.toggleCustomModelInput();
+                this.saveModelPreference();
+            },
+
+            toggleCustomModelInput() {
+                const selectEl = document.getElementById('gemini-model-select');
+                const customWrapper = document.getElementById('custom-model-wrapper');
+                if (!selectEl || !customWrapper) return;
+                if (selectEl.value === 'custom') {
+                    customWrapper.classList.remove('hidden');
+                } else {
+                    customWrapper.classList.add('hidden');
+                }
+            },
+
+            saveModelPreference() {
+                const selectEl = document.getElementById('gemini-model-select');
+                const customInput = document.getElementById('custom-gemini-model');
+                if (selectEl) {
+                    localStorage.setItem(GEMINI_MODEL_STORAGE, selectEl.value);
+                }
+                if (customInput) {
+                    localStorage.setItem(GEMINI_CUSTOM_MODEL_STORAGE, customInput.value.trim());
+                }
+            },
+
+            getSelectedModelId() {
+                const selectEl = document.getElementById('gemini-model-select');
+                const customInput = document.getElementById('custom-gemini-model');
+                if (!selectEl) return 'gemini-3.5-flash';
+                if (selectEl.value === 'custom') {
+                    return (customInput?.value || '').trim() || 'gemini-3.5-flash';
+                }
+                return selectEl.value;
+            },
+
+            saveApiKey() {
+                const key = document.getElementById('custom-gemini-key').value.trim();
+                if (key) {
+                    localStorage.setItem(GEMINI_API_KEY_STORAGE, key);
+                    ui.toast("Đã lưu Gemini API Key an toàn vào trình duyệt!", "success");
+                }
+            },
+
+            clearApiKey() {
+                localStorage.removeItem(GEMINI_API_KEY_STORAGE);
+                document.getElementById('custom-gemini-key').value = '';
+                const statusBox = document.getElementById('api-test-status');
+                if (statusBox) statusBox.classList.add('hidden');
+                ui.toast("Đã xóa Gemini API Key khỏi trình duyệt.", "info");
+            },
+
+            async testApiKey() {
+                const apiKey = document.getElementById('custom-gemini-key').value.trim();
+                const statusBox = document.getElementById('api-test-status');
+                const btn = document.getElementById('btn-test-api');
+
+                if (!apiKey) {
+                    ui.toast("Vui lòng nhập Google Gemini API Key trước khi kiểm tra!", "warning");
+                    document.getElementById('custom-gemini-key').focus();
+                    return;
+                }
+
+                this.saveApiKey();
+                this.saveModelPreference();
+                const modelId = this.getSelectedModelId();
+
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang kiểm tra...</span>`;
+                statusBox.className = "text-xs font-semibold px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 block";
+                statusBox.textContent = `Đang gửi tín hiệu kiểm tra kết nối tới model "${modelId}"...`;
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: "Trả lời ngắn gọn 1 từ: OK" }] }],
+                            generationConfig: { maxOutputTokens: 10 }
+                        })
+                    });
+
+                    if (response.ok) {
+                        soundManager.playCorrect();
+                        statusBox.className = "text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 block";
+                        statusBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Kết nối thành công với <strong>${modelId}</strong>! Bạn đã sẵn sàng soạn đề tự động.`;
+                        ui.toast(`Kết nối thành công tới ${modelId}!`, "success");
+                    } else {
+                        const errData = await response.json().catch(() => ({}));
+                        const errMsg = errData?.error?.message || `Mã lỗi HTTP ${response.status}`;
+                        soundManager.playWrong();
+                        statusBox.className = "text-xs font-semibold px-3 py-2 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 block";
+                        if (response.status === 404) {
+                            statusBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1"></i> Không tìm thấy model <strong>${modelId}</strong> (Lỗi 404). Gợi ý: Hãy thử chuyển sang <strong>gemini-3.5-flash</strong>, <strong>gemini-3.5-pro</strong> hoặc chọn <em>"Nhập mã model tùy chỉnh..."</em> để nhập mã model được cấp quyền trên tài khoản của bạn.`;
+                        } else if (response.status === 400 || response.status === 403) {
+                            statusBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> API Key không hợp lệ hoặc chưa kích hoạt Generative Language API (${errMsg}).`;
+                        } else {
+                            statusBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> Lỗi kết nối (${response.status}): ${errMsg}`;
+                        }
+                    }
+                } catch (e) {
+                    soundManager.playWrong();
+                    statusBox.className = "text-xs font-semibold px-3 py-2 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 block";
+                    statusBox.innerHTML = `<i class="fa-solid fa-wifi text-rose-600 mr-1"></i> Lỗi mạng hoặc trình duyệt chặn kết nối tới Google Gemini API. Hãy kiểm tra Internet hoặc dùng nút <strong>Tạo Đề Mẫu Thông Minh</strong>.`;
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-plug-circle-check"></i> <span>Kiểm tra API Key</span>`;
+                }
+            },
+
+            onGradeChange() {
+                const grade = document.getElementById('ai-grade').value;
+                const presetSelect = document.getElementById('ai-lesson-preset');
+                const lessons = KNTT_CURRICULUM_LESSONS[grade] || [];
+
+                presetSelect.innerHTML = lessons.map((item, idx) =>
+                    `<option value="${idx}">[Chủ đề ${item.topic}] ${item.lesson}</option>`
+                ).join('');
+
+                this.applyLessonPreset();
+            },
+
+            applyLessonPreset() {
+                const grade = document.getElementById('ai-grade').value;
+                const idx = parseInt(document.getElementById('ai-lesson-preset').value, 10) || 0;
+                const lessons = KNTT_CURRICULUM_LESSONS[grade] || [];
+                if (lessons[idx]) {
+                    document.getElementById('ai-topic').value = lessons[idx].lesson;
+                }
+            },
+
+            getSelectedLessonMeta() {
+                const grade = document.getElementById('ai-grade').value;
+                const idx = parseInt(document.getElementById('ai-lesson-preset').value, 10) || 0;
+                const lessons = KNTT_CURRICULUM_LESSONS[grade] || [];
+                return lessons[idx] || { topic: "A", lesson: document.getElementById('ai-topic').value.trim() };
+            },
+
+            // Chế độ tạo đề mẫu thông minh hoạt động ngay cả khi chưa nhập API Key
+            generateSmartTemplate() {
+                const topic = document.getElementById('ai-topic').value.trim();
+                if (!topic) {
+                    ui.toast("Vui lòng nhập tên bài học hoặc chủ đề!", "warning");
+                    return;
+                }
+                const grade = document.getElementById('ai-grade').value;
+                const book = document.getElementById('ai-book').value;
+                const curriculum = document.getElementById('ai-curriculum').value;
+                const meta = this.getSelectedLessonMeta();
+
+                const cMcq = parseInt(document.getElementById('ai-count-mcq').value, 10) || 0;
+                const cTf = parseInt(document.getElementById('ai-count-tf').value, 10) || 0;
+                const cMatch = parseInt(document.getElementById('ai-count-match').value, 10) || 0;
+                const cScen = parseInt(document.getElementById('ai-count-scenario').value, 10) || 0;
+
+                if (cMcq + cTf + cMatch + cScen === 0) {
+                    ui.toast("Hãy chọn ít nhất 1 câu hỏi!", "warning");
+                    return;
+                }
+
+                const generated = [];
+                const now = Date.now();
+
+                for (let i = 0; i < cMcq; i++) {
+                    generated.push({
+                        id: `tpl_mcq_${now}_${i}`,
+                        grade, curriculum, topic: meta.topic, lesson: topic,
+                        type: "MCQ",
+                        question: `[${grade} - KNTT] Nội dung trọng tâm nào sau đây phản ánh đúng kiến thức cốt lõi của "${topic}" (Câu ${i + 1})?`,
+                        options: [
+                            `Vận dụng đúng quy trình và nguyên tắc an toàn, khoa học theo hướng dẫn SGK ${grade}`,
+                            "Thực hiện theo cảm tính mà không cần kiểm tra điều kiện đầu vào",
+                            "Bỏ qua các bước kiểm thử và đánh giá kết quả thực hiện",
+                            "Chia sẻ tự do dữ liệu cá nhân chưa kiểm chứng lên môi trường mạng"
+                        ],
+                        correctIndex: 0,
+                        explanation: `Theo SGK Tin học ${grade} - Kết nối tri thức với cuộc sống (${topic}), học sinh cần nắm vững khái niệm và thực hiện đúng quy trình chuẩn.`
+                    });
+                }
+
+                for (let i = 0; i < cTf; i++) {
+                    generated.push({
+                        id: `tpl_tf_${now}_${i}`,
+                        grade, curriculum, topic: meta.topic, lesson: topic,
+                        type: "TF",
+                        question: `[${grade} - KNTT] Khi tìm hiểu và thực hành nội dung "${topic}", hãy xác định tính Đúng/Sai của các nhận định sau:`,
+                        statements: [
+                            { text: `Kiến thức của "${topic}" giúp học sinh giải quyết các vấn đề thực tiễn trong học tập và đời sống.`, isTrue: true },
+                            { text: "Mọi thao tác trên máy tính đều có thể bỏ qua bước sao lưu và bảo vệ an toàn dữ liệu.", isTrue: false },
+                            { text: "Cần tuân thủ quy tắc đạo đức, pháp luật và bản quyền khi khai thác tài nguyên số.", isTrue: true },
+                            { text: "Kết quả thực hiện không cần đối chiếu lại với yêu cầu đặt ra ban đầu.", isTrue: false }
+                        ],
+                        explanation: `Tổng hợp yêu cầu cần đạt của ${topic} trong chương trình Tin học ${grade} Kết nối tri thức.`
+                    });
+                }
+
+                for (let i = 0; i < cMatch; i++) {
+                    generated.push({
+                        id: `tpl_match_${now}_${i}`,
+                        grade, curriculum, topic: meta.topic, lesson: topic,
+                        type: "MATCH",
+                        question: `[${grade} - KNTT] Nối các bước thực hiện của "${topic}" với ý nghĩa tương ứng:`,
+                        pairs: [
+                            { left: "Bước 1: Chuẩn bị & Xác định yêu cầu", right: "Xác định rõ mục tiêu, dữ liệu đầu vào và công cụ cần sử dụng" },
+                            { left: "Bước 2: Thiết kế phương án / Thuật toán", right: "Sắp xếp trình tự các thao tác hợp lí để giải quyết nhiệm vụ" },
+                            { left: "Bước 3: Thực hành trên phần mềm", right: "Thao tác chuẩn xác và lưu trữ sản phẩm đúng quy định" },
+                            { left: "Bước 4: Kiểm thử & Đánh giá", right: "Rà soát lỗi, hoàn thiện sản phẩm và chia sẻ an toàn" }
+                        ],
+                        explanation: `Quy trình 4 bước chuẩn trong SGK Tin học ${grade} Kết nối tri thức với cuộc sống.`
+                    });
+                }
+
+                for (let i = 0; i < cScen; i++) {
+                    generated.push({
+                        id: `tpl_scen_${now}_${i}`,
+                        grade, curriculum, topic: meta.topic, lesson: topic,
+                        type: "SCENARIO",
+                        icon: "fa-lightbulb",
+                        context: `Tình huống thực tế (${grade} - ${topic}): Trong giờ thực hành nhóm, một bạn gặp sự cố dữ liệu không như mong muốn và định tải phần mềm lạ không rõ nguồn gốc từ Internet về để xử lí nhanh.`,
+                        question: "Em sẽ khuyên bạn xử lí như thế nào để đảm bảo an toàn và đúng kiến thức SGK?",
+                        options: [
+                            "Tải ngay phần mềm lạ về cài đặt mà không cần kiểm tra nguồn gốc.",
+                            "Dừng lại, kiểm tra nguyên nhân theo hướng dẫn bài học và hỏi ý kiến giáo viên trước khi cài đặt bất kì công cụ nào.",
+                            "Tắt nguồn máy tính đột ngột bằng cách rút phích cắm điện.",
+                            "Sao chép bài của nhóm khác và đổi tên thành bài của nhóm mình."
+                        ],
+                        correctIndex: 1,
+                        explanation: `SGK Tin học ${grade} (${book}): Không tự ý tải và cài đặt phần mềm lạ từ Internet; luôn kiểm tra nguyên nhân và nhờ giáo viên hỗ trợ để đảm bảo an toàn thiết bị và dữ liệu.`
+                    });
+                }
+
+                const replaceExisting = document.getElementById('ai-replace-existing').checked;
+                if (replaceExisting) {
+                    store.questions = generated;
+                    store.deckTitle = `${topic} (${grade} - ${book})`;
+                } else {
+                    store.questions = [...generated, ...store.questions];
+                }
+
+                store.save();
+                soundManager.playCorrect();
+                ui.toast(`Đã tạo nhanh ${generated.length} câu hỏi mẫu chuẩn ${grade} KNTT!`, "success");
+                studio.switchTab('manage');
+            },
+
+            // Gọi trực tiếp Google Gemini 3.5 API
+            async generateWithGemini() {
+                const topic = document.getElementById('ai-topic').value.trim();
+                if (!topic) {
+                    ui.toast("Vui lòng nhập tên bài học hoặc chủ đề!", "warning");
+                    document.getElementById('ai-topic').focus();
+                    return;
+                }
+
+                const grade = document.getElementById('ai-grade').value;
+                const book = document.getElementById('ai-book').value;
+                const curriculum = document.getElementById('ai-curriculum').value;
+                const meta = this.getSelectedLessonMeta();
+
+                const cMcq = parseInt(document.getElementById('ai-count-mcq').value, 10) || 0;
+                const cTf = parseInt(document.getElementById('ai-count-tf').value, 10) || 0;
+                const cMatch = parseInt(document.getElementById('ai-count-match').value, 10) || 0;
+                const cScen = parseInt(document.getElementById('ai-count-scenario').value, 10) || 0;
+
+                if (cMcq + cTf + cMatch + cScen === 0) {
+                    ui.toast("Hãy chọn số lượng ít nhất 1 câu hỏi!", "warning");
+                    return;
+                }
+
+                const customKey = document.getElementById('custom-gemini-key').value.trim();
+                if (!customKey) {
+                    ui.toast("Vui lòng nhập Google Gemini API Key hoặc dùng nút 'Tạo Đề Mẫu Thông Minh' bên cạnh!", "warning");
+                    document.getElementById('custom-gemini-key').focus();
+                    return;
+                }
+
+                this.saveApiKey();
+                this.saveModelPreference();
+                const modelId = this.getSelectedModelId();
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(customKey)}`;
+
+                const btn = document.getElementById('btn-generate-ai');
+                const loadingBox = document.getElementById('ai-loading-box');
+                const loadingTitle = document.getElementById('ai-loading-title');
+                if (loadingTitle) {
+                    loadingTitle.textContent = `Gemini 3.5 (${modelId}) đang đối chiếu yêu cầu cần đạt SGK Kết nối tri thức...`;
+                }
+                btn.disabled = true;
+                btn.classList.add('opacity-60');
+                loadingBox.classList.remove('hidden');
+
+                const systemPrompt = `Bạn là chuyên gia biên soạn đề thi và trò chơi giáo dục Tin học Việt Nam, am hiểu sâu sắc Chương trình GDPT 2018 (và định hướng cập nhật CT GDPT 2028 về năng lực số & AI) cùng bộ sách giáo khoa "${book}".
+QUY TẮC SƯ PHẠM BẮT BUỘC:
+1. Bám sát chính xác kiến thức, thuật ngữ và yêu cầu cần đạt của SGK Tin học ${grade} - ${book}.
+2. ĐẶC BIỆT LƯU Ý: Đối với cấp THCS (Lớp 6, 7, 8, 9) bộ sách Kết nối tri thức với cuộc sống, phần lập trình/giải quyết vấn đề CHỈ sử dụng sơ đồ khối và ngôn ngữ lập trình trực quan Scratch. TUYỆT ĐỐI KHÔNG đưa ngôn ngữ lập trình Python hay C++ vào câu hỏi lớp 6, 7, 8, 9 (Python chỉ dành cho THPT Lớp 10-12).
+3. Câu hỏi Đúng/Sai ("TF") phải có đúng 4 mệnh đề (a, b, c, d) phân hóa theo định hướng đánh giá Công văn 7991.
+4. Câu hỏi Ghép cột ("MATCH") phải có đúng 4 cặp left - right rõ ràng, không trùng lặp nghĩa.
+5. Giải thích ("explanation") phải trích dẫn rõ kiến thức bài học trong SGK.
+6. QUAN TRỌNG VỀ ĐÁP ÁN ĐÚNG (MCQ và SCENARIO):
+   - Trường "correctOptionText" PHẢI sao chép nguyên văn 100% nội dung của phương án đúng nằm trong mảng "options".
+   - Trường "correctIndex" PHẢI là chỉ số 0-based (0 = Phương án A, 1 = Phương án B, 2 = Phương án C, 3 = Phương án D) khớp chính xác với "correctOptionText" và nội dung "explanation".
+   - Phân bổ ngẫu nhiên vị trí đáp án đúng đều giữa A (0), B (1), C (2), D (3), không dồn cố định vào một vị trí.`;
+
+                const userPrompt = `Hãy biên soạn bộ câu hỏi giáo dục Tin học với thông tin sau:
+- Khối lớp: ${grade}
+- Bộ sách giáo khoa: ${book}
+- Chuẩn chương trình: ${curriculum}
+- Chủ đề: Chủ đề ${meta.topic}
+- Tên bài học / Nội dung: "${topic}"
+
+Số lượng chính xác từng dạng:
+- ${cMcq} câu dạng "MCQ" (Trắc nghiệm 4 đáp án A, B, C, D)
+- ${cTf} câu dạng "TF" (Đúng/Sai cụm 4 mệnh đề)
+- ${cMatch} câu dạng "MATCH" (Ghép cột 4 cặp)
+- ${cScen} câu dạng "SCENARIO" (Xử lí tình huống thực tế có bối cảnh context và 4 phương án xử lí)
+
+Trả về kết quả dưới dạng mảng JSON chuẩn theo schema.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userPrompt }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    type: { type: "STRING", enum: ["MCQ", "TF", "MATCH", "SCENARIO"] },
+                                    question: { type: "STRING" },
+                                    context: { type: "STRING" },
+                                    options: { type: "ARRAY", items: { type: "STRING" } },
+                                    correctOptionText: { type: "STRING" },
+                                    correctIndex: { type: "INTEGER" },
+                                    statements: {
+                                        type: "ARRAY",
+                                        items: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                text: { type: "STRING" },
+                                                isTrue: { type: "BOOLEAN" }
+                                            },
+                                            required: ["text", "isTrue"]
+                                        }
+                                    },
+                                    pairs: {
+                                        type: "ARRAY",
+                                        items: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                left: { type: "STRING" },
+                                                right: { type: "STRING" }
+                                            },
+                                            required: ["left", "right"]
+                                        }
+                                    },
+                                    explanation: { type: "STRING" }
+                                },
+                                required: ["type", "question", "explanation"]
+                            }
+                        }
+                    }
+                };
+
+                try {
+                    const response = await this.fetchWithBackoff(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errJson = await response.json().catch(() => ({}));
+                        const errDetail = errJson?.error?.message || `HTTP ${response.status}`;
+                        throw new Error(`${response.status}|${errDetail}`);
+                    }
+
+                    const result = await response.json();
+                    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) throw new Error("Empty AI response");
+
+                    const generatedList = JSON.parse(rawText);
+                    if (!Array.isArray(generatedList) || generatedList.length === 0) {
+                        throw new Error("Invalid list");
+                    }
+
+                    const formatted = generatedList.map((q, idx) => store.normalizeQuestion({
+                        ...q,
+                        id: `gemini35_${Date.now()}_${idx}`,
+                        grade,
+                        curriculum,
+                        topic: meta.topic,
+                        lesson: topic,
+                        icon: q.type === 'SCENARIO' ? 'fa-lightbulb' : undefined
+                    }));
+
+                    const replaceExisting = document.getElementById('ai-replace-existing').checked;
+                    if (replaceExisting) {
+                        store.questions = formatted;
+                        store.deckTitle = `${topic} (${grade} - ${book})`;
+                    } else {
+                        store.questions = [...formatted, ...store.questions];
+                    }
+
+                    store.save();
+                    soundManager.playCorrect();
+                    ui.toast(`Gemini 3.5 (${modelId}) đã biên soạn xong ${formatted.length} câu hỏi chuẩn ${grade} KNTT!`, "success");
+                    studio.switchTab('manage');
+                } catch (err) {
+                    console.error(err);
+                    const msg = String(err.message || '');
+                    if (msg.startsWith('404|')) {
+                        ui.toast(`Model "${modelId}" báo lỗi 404. Hãy chọn model khác trong danh sách hoặc dùng 'Tạo Đề Mẫu Thông Minh'!`, "error");
+                    } else {
+                        ui.toast("Lỗi kết nối Gemini 3.5 API. Hãy bấm 'Kiểm tra API Key' hoặc dùng nút 'Tạo Đề Mẫu Thông Minh'!", "error");
+                    }
+                } finally {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60');
+                    loadingBox.classList.add('hidden');
+                }
+            },
+
+            async fetchWithBackoff(url, options, retries = 3, delay = 1000) {
+                for (let i = 0; i < retries; i++) {
+                    try {
+                        const res = await fetch(url, options);
+                        if (res.status === 429 || res.status >= 500) {
+                            throw new Error(`Retryable status ${res.status}`);
+                        }
+                        return res;
+                    } catch (e) {
+                        if (i === retries - 1) throw e;
+                        await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                    }
+                }
+            }
+        };
+
+        // Initialize App on Window Load
+        window.onload = () => {
+            store.init();
+            aiGenerator.init();
+        };
+    </script>
+</body>
+</html>
