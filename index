@@ -1,1 +1,2183 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web App Hub — Hệ Sinh Thái Tin Học | Trường THCS Kiên Lương</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #eef2f7;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d5d57;
+      --primary-soft: #ccfbf1;
+      --primary-text: #115e59;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.1);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+    }
 
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --surface-2: #162238;
+      --surface-3: #1e2d47;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --border: #334155;
+      --border-soft: #243247;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --primary-text: #5eead4;
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: var(--shadow);
+      padding: 10px 18px;
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 240px;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.3px;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-3);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+      white-space: nowrap;
+    }
+    .mode-btn svg { width: 14px; height: 14px; }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--primary-text);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+    body[data-mode="student"] .mode-btn[data-mode="student"].active {
+      color: var(--blue);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-3); }
+    .btn:active { transform: translateY(1px); }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-blue {
+      background: var(--blue-soft);
+      border-color: transparent;
+      color: var(--blue);
+    }
+    .btn-blue:hover { filter: brightness(0.95); }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+    .btn-danger:hover { filter: brightness(0.95); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-icon { padding: 6px 8px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); }
+    .badge-err { background: var(--danger-soft); color: var(--danger); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-teal { background: var(--primary-soft); color: var(--primary-text); }
+    .badge-muted { background: var(--surface-3); color: var(--text-muted); }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 18px 48px;
+    }
+
+    /* Notices */
+    .notice {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      border: 1px solid transparent;
+    }
+    .notice-warn { background: var(--amber-soft); color: var(--amber); border-color: rgba(180, 83, 9, 0.25); }
+    .notice-info { background: var(--blue-soft); color: var(--blue); border-color: rgba(29, 78, 216, 0.2); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--text-soft);
+      margin: 2px 0 0;
+    }
+
+    /* Eco Status Stats */
+    .eco-hero {
+      border-left: 4px solid var(--primary);
+    }
+    .eco-hero.empty {
+      border-left-color: var(--border);
+    }
+    .eco-hero.error {
+      border-left-color: var(--danger);
+    }
+    body[data-mode="student"] .eco-hero {
+      border-left-color: var(--blue);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+    @media (max-width: 1024px) {
+      .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 2px;
+    }
+    .stat-value {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .eco-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* Pipeline strip */
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .pipe-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .pipe-step:hover {
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+    .pipe-arrow { color: var(--text-soft); font-weight: 700; }
+
+    /* Expandable details */
+    details.eco-details {
+      margin-top: 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      padding: 8px 12px;
+    }
+    details.eco-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    details.eco-details summary::before {
+      content: "▸";
+      display: inline-block;
+      transition: transform 0.15s;
+    }
+    details.eco-details[open] summary::before {
+      transform: rotate(90deg);
+    }
+    .term-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .term-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .pill:hover { background: var(--surface-3); color: var(--text); }
+    .pill.active {
+      background: var(--primary-soft);
+      border-color: rgba(15, 118, 110, 0.35);
+      color: var(--primary-text);
+    }
+    body[data-mode="student"] .pill.active {
+      background: var(--blue-soft);
+      border-color: rgba(29, 78, 216, 0.35);
+      color: var(--blue);
+    }
+
+    .search-wrap {
+      position: relative;
+      min-width: 240px;
+      flex: 0 1 320px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 7px 12px 7px 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--primary); }
+
+    /* App Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .app-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+      position: relative;
+    }
+    .app-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border);
+    }
+    .app-card.pinned {
+      border-top: 3px solid var(--primary);
+    }
+    body[data-mode="student"] .app-card.pinned {
+      border-top-color: var(--blue);
+    }
+
+    .app-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .app-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .app-icon svg { width: 22px; height: 22px; }
+    .ic-teal { background: var(--primary-soft); color: var(--primary-text); }
+    .ic-blue { background: var(--blue-soft); color: var(--blue); }
+    .ic-purple { background: var(--purple-soft); color: var(--purple); }
+    .ic-amber { background: var(--amber-soft); color: var(--amber); }
+
+    .app-head-text { min-width: 0; flex: 1; }
+    .app-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0 0 4px;
+      word-break: break-word;
+    }
+    .app-title[data-editable="true"] {
+      cursor: text;
+      border-bottom: 1px dashed transparent;
+    }
+    .app-title[data-editable="true"]:hover {
+      border-bottom-color: var(--border);
+    }
+    .inline-edit-input {
+      width: 100%;
+      padding: 3px 6px;
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14.5px;
+      background: var(--surface-2);
+    }
+    .app-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .app-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+      min-height: 38px;
+    }
+    .app-path {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-soft);
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+    .app-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .card-tools {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-soft);
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 18px 28px;
+      font-size: 12px;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Forms & Modals */
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .hint { font-size: 11.5px; color: var(--text-soft); }
+    .mono { font-family: var(--mono); }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .check-label input { accent-color: var(--primary); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    .modal-lg { max-width: 740px; }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15.5px; }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .divider {
+      height: 1px;
+      background: var(--border-soft);
+      margin: 4px 0;
+    }
+    .sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-text);
+      margin: 4px 0 0;
+    }
+
+    .code-preview {
+      width: 100%;
+      min-height: 220px;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    /* Mode Visibility Helper */
+    body[data-mode="student"] .teacher-only { display: none !important; }
+    body[data-mode="teacher"] .student-only { display: none !important; }
+    body[data-readonly="true"] .non-readonly-only { display: none !important; }
+
+    /* Drop overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 118, 110, 0.9);
+      color: #fff;
+      z-index: 100;
+      display: none;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      padding: 20px;
+      border: 6px dashed #fff;
+      pointer-events: none;
+    }
+    .drop-overlay.show { display: grid; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 110;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      max-width: 380px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { background: #991b1b; }
+    .toast.ok { background: #0f766e; }
+
+    .hidden { display: none !important; }
+    .inline-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body data-mode="teacher" data-readonly="false">
+  <div id="dropOverlay" class="drop-overlay">Thả tệp .eco.json vào đây để nạp vào bộ nhớ chung Eco-JSON</div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">HUB</div>
+        <div>
+          <div class="brand-title">Web App Hub — Hệ Sinh Thái Tin Học</div>
+          <div class="brand-sub">
+            <span>Trường THCS Kiên Lương</span>
+            <span>•</span>
+            <span id="headerModeBadge" class="badge badge-teal">Chế độ Giáo viên</span>
+            <span id="headerApiBadge" class="badge badge-muted teacher-only">Chưa lưu API Key</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-switch non-readonly-only" role="group" aria-label="Chuyển chế độ hiển thị">
+        <button class="mode-btn active" data-mode="teacher" id="btnModeTeacher">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Giáo viên
+        </button>
+        <button class="mode-btn" data-mode="student" id="btnModeStudent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Học sinh
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-primary teacher-only" id="btnAddApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Thêm ứng dụng
+        </button>
+        <button class="btn btn-blue teacher-only" id="btnCopyStudentUrl" title="Sao chép đường dẫn mở thẳng chế độ Học sinh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Link HS
+        </button>
+        <button class="btn teacher-only" id="btnOpenSettings" title="Cài đặt Gemini API, mã PIN & sao lưu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Cài đặt
+        </button>
+        <button class="btn btn-icon" id="btnTheme" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Offline file:// warning -->
+    <div id="fileProtocolNotice" class="notice notice-warn hidden teacher-only">
+      <strong>Lưu ý chế độ ngoại tuyến (<span class="mono">file://</span>):</strong>
+      <span>
+        Một số trình duyệt tách riêng bộ nhớ <span class="mono">localStorage</span> giữa các tệp ở khác thư mục trên ổ cứng.
+        Khi dạy ở phòng máy mất mạng, thầy hãy dùng nút <strong>Nhập .json / Xuất Eco-JSON</strong> để luân chuyển dữ liệu giữa các ứng dụng.
+        Khi chạy online trên GitHub Pages, toàn bộ ứng dụng cùng tên miền tự đọc chung bộ nhớ này.
+      </span>
+    </div>
+
+    <!-- Student mode welcome notice -->
+    <div class="notice notice-info student-only">
+      <strong>Khu vực học tập dành cho Học sinh:</strong>
+      <span>Chỉ hiển thị các trò chơi luyện tập và bài thực hành được giáo viên mở. Chọn ứng dụng bên dưới để bắt đầu.</span>
+    </div>
+
+    <!-- ECO-JSON ACTIVE PACKAGE CARD -->
+    <section id="ecoStatusCard" class="card eco-hero">
+      <div id="ecoStatusContent"></div>
+    </section>
+
+    <input type="file" id="ecoFileInput" accept=".json,application/json" class="hidden" />
+
+    <!-- Filter & Search -->
+    <div class="controls-bar">
+      <div class="cat-pills" id="categoryPills"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Tìm ứng dụng theo tên, mô tả, thư mục..." />
+      </div>
+    </div>
+
+    <!-- Apps Grid -->
+    <section id="appsGrid" class="apps-grid" aria-label="Danh sách ứng dụng"></section>
+  </main>
+
+  <footer>
+    <div>
+      Kho tổng: <span class="mono">he-sinh-thai-tin-hoc</span> •
+      Khóa dữ liệu chung: <span class="mono">eco_json_active_package_v1</span>
+      <span class="teacher-only"> • Nhấp đúp tên thẻ ứng dụng để đổi tên nhanh</span>
+    </div>
+    <div>Chạy độc lập Offline &amp; GitHub Pages</div>
+  </footer>
+
+  <!-- Modal: Add / Edit App -->
+  <div id="appModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="appModalTitle">Thêm ứng dụng mới</h3>
+        <button class="btn btn-sm" id="btnCloseAppModal">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="af_id" />
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="af_title">Tên ứng dụng *</label>
+            <input type="text" id="af_title" placeholder="VD: Phòng Thí Nghiệm Ảo" />
+          </div>
+          <div class="field">
+            <label for="af_url">Đường dẫn (tương đối hoặc https://) *</label>
+            <input type="text" id="af_url" class="mono" placeholder="VD: ./phong-thi-nghiem/" />
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="af_category">Nhóm ứng dụng</label>
+            <select id="af_category">
+              <option value="core">Lõi dữ liệu</option>
+              <option value="plan">Soạn giảng</option>
+              <option value="game">Luyện tập &amp; Game</option>
+              <option value="exam">Kiểm tra &amp; Đánh giá</option>
+              <option value="other">Mô phỏng / Khác</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="af_audience">Hiển thị ở chế độ</label>
+            <select id="af_audience">
+              <option value="teacher">Chỉ Giáo viên</option>
+              <option value="both">Cả Giáo viên &amp; Học sinh</option>
+              <option value="student">Chỉ Học sinh</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="af_icon">Biểu tượng</label>
+            <select id="af_icon">
+              <option value="json">Dữ liệu / JSON</option>
+              <option value="book">Giáo án / Sách</option>
+              <option value="trophy">Trò chơi / Cúp</option>
+              <option value="file">Đề thi / Tài liệu</option>
+              <option value="flask">Thí nghiệm / STEM</option>
+              <option value="grid">Ứng dụng khác</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="af_tag">Nhãn phụ ngắn (tùy chọn)</label>
+            <input type="text" id="af_tag" placeholder="VD: Đọc Eco-JSON, Offline, 3D" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="af_desc">Mô tả ngắn</label>
+          <textarea id="af_desc" placeholder="Mô tả chức năng chính của ứng dụng..."></textarea>
+        </div>
+        <div class="inline-row">
+          <label class="check-label"><input type="checkbox" id="af_pinned" /> Ghim lên đầu danh sách</label>
+          <label class="check-label"><input type="checkbox" id="af_eco_aware" /> Đã kết nối chuẩn Eco-JSON</label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="btnCancelAppModal">Hủy</button>
+        <button class="btn btn-primary" id="btnSaveAppModal">Lưu ứng dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Teacher Settings & Shared API Key -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="settingsModalTitle">Cài đặt hệ sinh thái (Giáo viên)</h3>
+        <button class="btn btn-sm" id="btnCloseSettings">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div class="sec-title">1. Khóa Gemini API dùng chung trên trình duyệt này</div>
+        <div class="hint">
+          Lưu cục bộ dưới khóa <span class="mono">eco_gemini_api_key_v1</span>. Không bao giờ được đưa vào tệp <span class="mono">.student.json</span> hoặc bản xuất Hub tĩnh.
+        </div>
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="set_api_key">Gemini API Key</label>
+            <div class="inline-row" style="flex-wrap:nowrap;">
+              <input type="password" id="set_api_key" class="mono" placeholder="Dán API Key của thầy..." autocomplete="off" />
+              <button class="btn btn-sm" id="btnToggleApiVis" type="button">Hiện</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="set_api_model">Tên model ưu tiên (tùy chọn)</label>
+            <input type="text" id="set_api_model" class="mono" placeholder="Để trống nếu tự chọn ở app con" />
+          </div>
+        </div>
+        <div class="inline-row">
+          <button class="btn btn-sm btn-primary" id="btnSaveApi">Lưu API Key</button>
+          <button class="btn btn-sm btn-danger" id="btnClearApi">Xóa API Key</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="sec-title">2. Hành vi mở ứng dụng &amp; Mã PIN quay lại Giáo viên</div>
+        <label class="check-label">
+          <input type="checkbox" id="set_open_new_tab" />
+          Mở ứng dụng con ở tab mới (giữ Hub luôn mở để cập nhật dữ liệu tự động)
+        </label>
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="set_pin">Mã PIN tùy chọn (4–8 ký tự)</label>
+            <input type="password" id="set_pin" class="mono" placeholder="Để trống = không khóa PIN" autocomplete="off" />
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <div class="inline-row">
+              <button class="btn btn-sm btn-blue" id="btnSavePin">Lưu PIN</button>
+              <button class="btn btn-sm" id="btnClearPin">Bỏ PIN</button>
+            </div>
+          </div>
+        </div>
+        <div class="hint">
+          Lưu ý: Chuyển chế độ Giáo viên / Học sinh và mã PIN là cơ chế gọn giao diện trên lớp (chống bấm nhầm trên máy chiếu/phòng máy), không thay thế bảo mật máy chủ.
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="sec-title">3. Sao lưu &amp; Xuất cổng Hub tĩnh</div>
+        <div class="inline-row">
+          <button class="btn btn-sm" id="btnExportCatalogJson">Tải danh sách app (.json)</button>
+          <button class="btn btn-sm" id="btnImportCatalogJson">Nạp danh sách app (.json)</button>
+          <input type="file" id="catalogFileInput" accept=".json,application/json" class="hidden" />
+          <button class="btn btn-sm btn-blue" id="btnExportStaticStudent">Xuất Hub tĩnh cho Học sinh (.html)</button>
+          <button class="btn btn-sm btn-danger" id="btnResetApps">Khôi phục 4 app mặc định</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" id="btnDoneSettings">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Export Student Eco-JSON -->
+  <div id="studentExportModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="studentExportTitle">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3 id="studentExportTitle">Xuất gói nhẹ gửi học sinh (.student.json)</h3>
+        <button class="btn btn-sm" id="btnCloseStudentExport">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div class="hint">
+          Tự động gỡ bỏ <span class="mono">results_log</span>, <span class="mono">legacy_extras</span>,
+          <span class="mono">exam_config.huong_dan_cham_tong_quat</span>, <span class="mono">rubric_steps</span> và <span class="mono">sample_answer</span>.
+        </div>
+        <div class="inline-row">
+          <label class="check-label"><input type="checkbox" id="optStuEssay" /> Giữ đề bài tự luận (đã bỏ barem)</label>
+          <label class="check-label"><input type="checkbox" id="optStuStripKeys" /> Ẩn luôn đáp án</label>
+          <label class="check-label"><input type="checkbox" id="optStuStripExp" checked /> Ẩn giải thích trước khi nộp</label>
+        </div>
+        <div id="studentExportStats" class="inline-row"></div>
+        <textarea id="studentExportPreview" class="code-preview" readonly></textarea>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="btnCopyStudentExport">Sao chép JSON</button>
+        <button class="btn btn-primary" id="btnDownloadStudentExport">Tải .student.json</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: PIN Unlock -->
+  <div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <h3 id="pinModalTitle">Nhập mã PIN Giáo viên</h3>
+        <button class="btn btn-sm" id="btnClosePinModal">Hủy</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="pinUnlockInput">Mã PIN</label>
+          <input type="password" id="pinUnlockInput" class="mono" placeholder="Nhập mã PIN đã cài..." />
+        </div>
+        <div id="pinUnlockErr" class="hint hidden" style="color:var(--danger); font-weight:700;">Mã PIN chưa đúng.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" id="btnConfirmPinUnlock">Mở khóa Giáo viên</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Baked snapshots used when exporting static HTML -->
+  <script id="eco-baked-apps" type="application/json">null</script>
+  <script id="eco-baked-config" type="application/json">{"defaultMode":"teacher","readonly":false}</script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const KEYS = {
+        ECO_PKG: "eco_json_active_package_v1",
+        APPS: "eco_hub_apps_v1",
+        MODE: "eco_hub_mode_v1",
+        THEME: "eco_hub_theme_v1",
+        API_KEY: "eco_gemini_api_key_v1",
+        API_MODEL: "eco_gemini_model_v1",
+        PIN: "eco_hub_pin_v1",
+        NEW_TAB: "eco_hub_open_new_tab_v1"
+      };
+
+      const CATEGORIES = [
+        { id: "all", label: "Tất cả" },
+        { id: "core", label: "Lõi dữ liệu" },
+        { id: "plan", label: "Soạn giảng" },
+        { id: "game", label: "Luyện tập & Game" },
+        { id: "exam", label: "Kiểm tra & Đánh giá" },
+        { id: "other", label: "Mô phỏng / Khác" }
+      ];
+
+      const CAT_LABELS = {
+        core: "Lõi dữ liệu",
+        plan: "Soạn giảng",
+        game: "Luyện tập & Game",
+        exam: "Kiểm tra & Đánh giá",
+        other: "Mô phỏng / Khác"
+      };
+
+      const AUDIENCE_LABELS = {
+        teacher: { label: "Giáo viên", cls: "badge-muted" },
+        both: { label: "GV & Học sinh", cls: "badge-blue" },
+        student: { label: "Học sinh", cls: "badge-ok" }
+      };
+
+      const ICON_SVGS = {
+        json: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+        book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+        trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>`,
+        file: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+        flask: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg>`,
+        grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`
+      };
+
+      const ICON_BG = {
+        core: "ic-teal",
+        plan: "ic-blue",
+        game: "ic-purple",
+        exam: "ic-amber",
+        other: "ic-teal"
+      };
+
+      function getDefaultApps() {
+        return [
+          {
+            id: "eco-json-studio",
+            title: "Eco-JSON v1.0 Studio",
+            url: "./eco-json-studio.html",
+            category: "core",
+            audience: "teacher",
+            icon: "json",
+            tag: "Trung tâm dữ liệu",
+            desc: "Soạn thảo, kiểm tra lỗi tự động bằng EcoAdapter và xuất gói .eco.json / .student.json dùng chung toàn hệ sinh thái.",
+            pinned: true,
+            ecoAware: true
+          },
+          {
+            id: "educlil-5512",
+            title: "EduCLIL 5512",
+            url: "./educlil-5512/",
+            category: "plan",
+            audience: "teacher",
+            icon: "book",
+            tag: "Song ngữ • Word",
+            desc: "Soạn kế hoạch bài dạy và phiếu học tập song ngữ Việt – Anh theo Công văn 5512, gắn mục tiêu YCCĐ và từ khóa CLIL.",
+            pinned: true,
+            ecoAware: true
+          },
+          {
+            id: "dau-truong",
+            title: "Đấu Trường Tri Thức Số",
+            url: "./dau-truong/",
+            category: "game",
+            audience: "both",
+            icon: "trophy",
+            tag: "Trò chơi • 15 phút",
+            desc: "Tổ chức trò chơi ôn tập và kiểm tra nhanh nhiều dạng câu hỏi, tính điểm XP kèm hiệu ứng âm thanh.",
+            pinned: true,
+            ecoAware: true
+          },
+          {
+            id: "tao-de-7991",
+            title: "Tạo đề Công văn 7991",
+            url: "./tao-de-7991/",
+            category: "exam",
+            audience: "teacher",
+            icon: "file",
+            tag: "Đề chính & dự phòng",
+            desc: "Sinh đề kiểm tra chuẩn 4 phần (MCQ, Đúng/Sai 4 ý, Trả lời ngắn, Tự luận), đề cương ôn tập và xuất Word đúng mẫu trường.",
+            pinned: true,
+            ecoAware: true
+          }
+        ];
+      }
+
+      /* ============ HELPERS ============ */
+      function lsGet(key) {
+        try { return localStorage.getItem(key); } catch (_) { return null; }
+      }
+      function lsSet(key, val) {
+        try { localStorage.setItem(key, val); return true; } catch (_) { return false; }
+      }
+      function lsRemove(key) {
+        try { localStorage.removeItem(key); } catch (_) {}
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function sanitizeUrl(raw) {
+        const u = String(raw || "").trim();
+        if (!u) return "#";
+        if (/^(https?:\/\/|\.\/|\.\.\/|\/)/i.test(u)) return u;
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) return "./" + u;
+        return "#";
+      }
+
+      function safeFilename(str, fallback) {
+        const clean = String(str || fallback || "eco_package")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9_-]+/g, "_")
+          .replace(/^_+|_+$/g, "");
+        return clean || fallback || "eco_package";
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+      }
+
+      function formatTimestamp(iso) {
+        if (!iso) return "Không rõ";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return d.toLocaleString("vi-VN", { hour12: false, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      }
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      let toastTimer = null;
+      function showToast(msg, type = "ok") {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = "toast show " + type;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = "toast"; }, 2800);
+      }
+
+      function toStudentPackage(pkg, opts = {}) {
+        const clone = deepClone(pkg);
+        clone.results_log = [];
+        clone.legacy_extras = {};
+        if (clone.exam_config) delete clone.exam_config.huong_dan_cham_tong_quat;
+        clone.questions = (clone.questions || [])
+          .filter(q => q.type === "essay" ? Boolean(opts.includeEssayPrompts) : q.allow_in_quick_game !== false)
+          .map(q => {
+            if (opts.stripExplanation !== false) delete q.explanation;
+            if (q.type === "essay" && q.data) {
+              delete q.data.rubric_steps;
+              delete q.data.sample_answer;
+            }
+            if (opts.stripAnswerKeys && q.data) {
+              if (q.type === "mcq") delete q.data.answer_key;
+              if (q.type === "true_false_group" && Array.isArray(q.data.statements)) {
+                q.data.statements.forEach(s => delete s.is_true);
+              }
+              if (q.type === "short_answer") delete q.data.accepted_answers;
+            }
+            return q;
+          });
+        return clone;
+      }
+
+      function analyzeEcoPackage(raw) {
+        if (!raw) return { status: "empty" };
+        let pkg;
+        try {
+          pkg = JSON.parse(raw);
+        } catch (e) {
+          return { status: "error", message: "Dữ liệu trong localStorage không phải JSON hợp lệ: " + e.message };
+        }
+        if (!pkg || typeof pkg !== "object" || Array.isArray(pkg)) {
+          return { status: "error", message: "Gói Eco-JSON phải là một đối tượng JSON." };
+        }
+        const qs = Array.isArray(pkg.questions) ? pkg.questions : [];
+        const p1 = qs.filter(q => q.type === "mcq").length;
+        const p2 = qs.filter(q => q.type === "true_false_group").length;
+        const p3 = qs.filter(q => q.type === "short_answer").length;
+        const p4 = qs.filter(q => q.type === "essay").length;
+        const arenaCount = qs.filter(q =>
+          q.allow_in_quick_game !== false &&
+          ["mcq", "true_false_group", "short_answer", "matching", "scenario"].includes(q.type)
+        ).length;
+        const totalPts = qs.reduce((acc, q) => acc + (Number(q.points) || 0), 0);
+        const yccdCount = Array.isArray(pkg.meta?.yccd) ? pkg.meta.yccd.length : 0;
+        const logCount = Array.isArray(pkg.results_log) ? pkg.results_log.length : 0;
+        const validSchema = pkg.schema_version === "eco-json/1.0";
+
+        return {
+          status: validSchema ? "ok" : "warn",
+          pkg,
+          sizeBytes: raw.length,
+          stats: { total: qs.length, p1, p2, p3, p4, arenaCount, totalPts, yccdCount, logCount },
+          validSchema
+        };
+      }
+
+      /* ============ STATE ============ */
+      const bakedConfig = (() => {
+        try { return JSON.parse(document.getElementById("eco-baked-config").textContent || "{}"); }
+        catch (_) { return {}; }
+      })();
+
+      const bakedApps = (() => {
+        try {
+          const parsed = JSON.parse(document.getElementById("eco-baked-apps").textContent || "null");
+          return Array.isArray(parsed) && parsed.length ? parsed : null;
+        } catch (_) { return null; }
+      })();
+
+      const state = {
+        apps: [],
+        mode: "teacher",
+        category: "all",
+        search: "",
+        openNewTab: true,
+        readonly: Boolean(bakedConfig.readonly),
+        ecoInfo: { status: "empty" }
+      };
+
+      function loadApps() {
+        if (state.readonly && bakedApps) {
+          state.apps = deepClone(bakedApps);
+          return;
+        }
+        try {
+          const saved = lsGet(KEYS.APPS);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              state.apps = parsed;
+              return;
+            }
+          }
+        } catch (_) {}
+        state.apps = bakedApps ? deepClone(bakedApps) : getDefaultApps();
+        saveApps();
+      }
+
+      function saveApps() {
+        if (state.readonly) return;
+        lsSet(KEYS.APPS, JSON.stringify(state.apps));
+      }
+
+      function loadEco() {
+        state.ecoInfo = analyzeEcoPackage(lsGet(KEYS.ECO_PKG));
+      }
+
+      function updateApiBadge() {
+        const key = (lsGet(KEYS.API_KEY) || "").trim();
+        const badge = document.getElementById("headerApiBadge");
+        if (key) {
+          badge.className = "badge badge-ok teacher-only";
+          badge.textContent = "Đã lưu API Key";
+        } else {
+          badge.className = "badge badge-muted teacher-only";
+          badge.textContent = "Chưa lưu API Key";
+        }
+      }
+
+      function applyMode(mode, persist = true) {
+        if (state.readonly && bakedConfig.defaultMode === "student") {
+          mode = "student";
+        }
+        state.mode = mode === "student" ? "student" : "teacher";
+        document.body.setAttribute("data-mode", state.mode);
+        document.body.setAttribute("data-readonly", String(state.readonly));
+
+        document.getElementById("btnModeTeacher").classList.toggle("active", state.mode === "teacher");
+        document.getElementById("btnModeStudent").classList.toggle("active", state.mode === "student");
+
+        const badge = document.getElementById("headerModeBadge");
+        if (state.mode === "student") {
+          badge.className = "badge badge-blue";
+          badge.textContent = "Chế độ Học sinh";
+        } else {
+          badge.className = "badge badge-teal";
+          badge.textContent = "Chế độ Giáo viên";
+        }
+
+        if (persist && !state.readonly) lsSet(KEYS.MODE, state.mode);
+        renderCategoryPills();
+        renderEcoCard();
+        renderAppsGrid();
+      }
+
+      /* ============ RENDER: ECO CARD ============ */
+      function renderEcoCard() {
+        const card = document.getElementById("ecoStatusCard");
+        const box = document.getElementById("ecoStatusContent");
+        const info = state.ecoInfo;
+        const openAttr = state.openNewTab ? ` target="_blank" rel="noopener noreferrer"` : "";
+
+        // Student mode view (safe, minimal)
+        if (state.mode === "student") {
+          if (info.status === "ok" || info.status === "warn") {
+            const m = info.pkg.meta || {};
+            const terms = Array.isArray(m.clil_terms) ? m.clil_terms : [];
+            card.className = "card eco-hero";
+            box.innerHTML = `
+              <div class="card-header" style="margin-bottom:6px;">
+                <div>
+                  <h2 class="card-title">
+                    ${esc(m.ten_bai || "Bài học đang mở")}
+                    <span class="badge badge-blue">${info.stats.arenaCount} câu luyện tập</span>
+                  </h2>
+                  <p class="card-desc">
+                    ${esc(m.mon || "Tin học")} • Khối ${esc(m.khoi || "?")} ${m.bo_sach ? "• " + esc(m.bo_sach) : ""}
+                    ${m.ten_bai_en ? `<br/><em>${esc(m.ten_bai_en)}</em>` : ""}
+                  </p>
+                </div>
+                <a class="btn btn-primary" href="./dau-truong/"${openAttr}>Vào Đấu Trường ngay →</a>
+              </div>
+              ${terms.length > 0 ? `
+                <details class="eco-details">
+                  <summary>Từ khóa cần nhớ của bài (${terms.length} thuật ngữ song ngữ)</summary>
+                  <div class="term-grid">
+                    ${terms.map(t => `
+                      <div class="term-card">
+                        <strong>${esc(t.term_vi)}</strong>${t.term_en ? ` <span class="badge badge-teal">${esc(t.term_en)}</span>` : ""}
+                        ${t.definition_vi ? `<div class="hint" style="margin-top:3px;">${esc(t.definition_vi)}</div>` : ""}
+                      </div>
+                    `).join("")}
+                  </div>
+                </details>
+              ` : ""}
+            `;
+          } else {
+            card.className = "card eco-hero empty";
+            box.innerHTML = `
+              <div class="card-header" style="margin:0;">
+                <div>
+                  <h2 class="card-title">Chưa có bài học được nạp sẵn trên máy này</h2>
+                  <p class="card-desc">Em hãy mở ứng dụng trò chơi bên dưới và chọn tệp đề <span class="mono">.student.json</span> do thầy cô gửi (nếu có).</p>
+                </div>
+              </div>
+            `;
+          }
+          return;
+        }
+
+        // Teacher mode view
+        if (info.status === "empty") {
+          card.className = "card eco-hero empty";
+          box.innerHTML = `
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  Bộ nhớ Eco-JSON v1.0 đang trống
+                  <span class="badge badge-muted">Chưa nạp gói bài học</span>
+                </h2>
+                <p class="card-desc">
+                  Hãy mở <strong>Eco-JSON v1.0 Studio</strong> để tạo/lưu một bài học, hoặc kéo-thả tệp <span class="mono">.eco.json</span> vào ngay trang Hub này.
+                </p>
+              </div>
+              <div class="inline-row">
+                <a class="btn btn-primary" href="./eco-json-studio.html"${openAttr}>Mở Eco-JSON Studio</a>
+                <button class="btn" id="btnEcoImportInline">Nhập .json</button>
+              </div>
+            </div>
+            <div class="pipeline">
+              <a class="pipe-step" href="./educlil-5512/"${openAttr}>1. EduCLIL 5512</a>
+              <span class="pipe-arrow">→</span>
+              <a class="pipe-step" href="./eco-json-studio.html"${openAttr}>2. Eco-JSON Studio</a>
+              <span class="pipe-arrow">→</span>
+              <a class="pipe-step" href="./dau-truong/"${openAttr}>3. Đấu Trường</a>
+              <span class="pipe-arrow">→</span>
+              <a class="pipe-step" href="./tao-de-7991/"${openAttr}>4. Tạo đề 7991</a>
+            </div>
+          `;
+          document.getElementById("btnEcoImportInline")?.addEventListener("click", () => document.getElementById("ecoFileInput").click());
+          return;
+        }
+
+        if (info.status === "error") {
+          card.className = "card eco-hero error";
+          box.innerHTML = `
+            <div class="card-header" style="margin:0;">
+              <div>
+                <h2 class="card-title">Lỗi đọc dữ liệu Eco-JSON <span class="badge badge-err">Cần kiểm tra</span></h2>
+                <p class="card-desc">${esc(info.message)}</p>
+              </div>
+              <div class="inline-row">
+                <button class="btn" id="btnEcoImportInline">Nhập .json khác</button>
+                <button class="btn btn-danger" id="btnEcoClearInline">Xóa dữ liệu lỗi</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("btnEcoImportInline")?.addEventListener("click", () => document.getElementById("ecoFileInput").click());
+          document.getElementById("btnEcoClearInline")?.addEventListener("click", clearEcoPackage);
+          return;
+        }
+
+        // OK or Warn
+        const p = info.pkg;
+        const m = p.meta || {};
+        const s = info.stats;
+        const yccd = Array.isArray(m.yccd) ? m.yccd : [];
+        const terms = Array.isArray(m.clil_terms) ? m.clil_terms : [];
+
+        card.className = "card eco-hero";
+        box.innerHTML = `
+          <div class="card-header" style="margin-bottom:6px;">
+            <div>
+              <h2 class="card-title">
+                ${esc(m.ten_bai || "Gói bài học chưa đặt tên")}
+                <span class="badge ${info.validSchema ? "badge-ok" : "badge-warn"}">
+                  ${info.validSchema ? "eco-json/1.0" : "Khác chuẩn 1.0"}
+                </span>
+                <span class="badge badge-muted mono">${esc(m.bai_hoc_id || p.package_id || "—")}</span>
+              </h2>
+              <p class="card-desc">
+                ${esc(m.mon || "—")} • Khối ${esc(m.khoi || "—")} • Học kỳ ${esc(m.hoc_ky || "—")}
+                ${m.bo_sach ? " • " + esc(m.bo_sach) : ""}
+                <br/>
+                Cập nhật lần cuối: <strong>${esc(formatTimestamp(p.updated_at))}</strong> • Dung lượng: <strong>${formatBytes(info.sizeBytes)}</strong>
+                ${m.ten_bai_en ? ` • <em>${esc(m.ten_bai_en)}</em>` : ""}
+              </p>
+            </div>
+            <button class="btn btn-sm" id="btnEcoRefresh" title="Đọc lại localStorage">Làm mới</button>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label">Tổng câu hỏi</div>
+              <div class="stat-value">${s.total}</div>
+              <div class="stat-sub">Tổng: ${s.totalPts.toFixed(2)} đ</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Phần I • MCQ</div>
+              <div class="stat-value" style="color:var(--primary-text);">${s.p1}</div>
+              <div class="stat-sub">Nhiều lựa chọn</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Phần II • Đúng/Sai</div>
+              <div class="stat-value" style="color:var(--blue);">${s.p2}</div>
+              <div class="stat-sub">4 ý a–b–c–d</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Phần III • Ngắn</div>
+              <div class="stat-value" style="color:var(--purple);">${s.p3}</div>
+              <div class="stat-sub">Trả lời ngắn</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Phần IV • Tự luận</div>
+              <div class="stat-value">${s.p4}</div>
+              <div class="stat-sub">Có barem dòng</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Chơi game / Log</div>
+              <div class="stat-value" style="color:var(--success);">${s.arenaCount}</div>
+              <div class="stat-sub">${s.logCount} lượt ghi điểm</div>
+            </div>
+          </div>
+
+          <div class="pipeline">
+            <span class="hint" style="font-weight:700;">Luồng nhanh:</span>
+            <a class="pipe-step" href="./educlil-5512/"${openAttr}>EduCLIL 5512</a>
+            <span class="pipe-arrow">→</span>
+            <a class="pipe-step" href="./eco-json-studio.html"${openAttr}>Eco-JSON Studio</a>
+            <span class="pipe-arrow">→</span>
+            <a class="pipe-step" href="./dau-truong/"${openAttr}>Đấu Trường (${s.arenaCount} câu)</a>
+            <span class="pipe-arrow">→</span>
+            <a class="pipe-step" href="./tao-de-7991/"${openAttr}>Tạo đề 7991 (${s.total} câu)</a>
+          </div>
+
+          ${(yccd.length || terms.length) ? `
+            <details class="eco-details">
+              <summary>Xem nhanh ${yccd.length} Yêu cầu cần đạt &amp; ${terms.length} từ khóa song ngữ</summary>
+              ${yccd.length ? `
+                <ul style="margin:8px 0 0 18px; padding:0; font-size:12.5px;">
+                  ${yccd.map(y => `<li style="margin-bottom:4px;"><span class="mono"><strong>${esc(y.ma)}</strong></span>: ${esc(y.mo_ta)}</li>`).join("")}
+                </ul>
+              ` : ""}
+              ${terms.length ? `
+                <div class="term-grid">
+                  ${terms.map(t => `<div class="term-card"><strong>${esc(t.term_vi)}</strong>${t.term_en ? ` • <span class="hint">${esc(t.term_en)}</span>` : ""}</div>`).join("")}
+                </div>
+              ` : ""}
+            </details>
+          ` : ""}
+
+          <div class="eco-actions">
+            <a class="btn btn-sm btn-primary" href="./eco-json-studio.html"${openAttr}>Sửa trong Studio</a>
+            <button class="btn btn-sm" id="btnEcoImportInline">Thay bằng tệp .json khác</button>
+            <button class="btn btn-sm" id="btnEcoDownloadFull">Tải .eco.json</button>
+            <button class="btn btn-sm btn-blue" id="btnEcoExportStudent">Xuất .student.json</button>
+            <button class="btn btn-sm btn-danger" id="btnEcoClearInline">Xóa khỏi bộ nhớ</button>
+          </div>
+        `;
+
+        document.getElementById("btnEcoRefresh")?.addEventListener("click", () => {
+          loadEco();
+          renderEcoCard();
+          showToast("Đã đọc lại dữ liệu Eco-JSON từ trình duyệt.");
+        });
+        document.getElementById("btnEcoImportInline")?.addEventListener("click", () => document.getElementById("ecoFileInput").click());
+        document.getElementById("btnEcoDownloadFull")?.addEventListener("click", () => {
+          const fn = `${safeFilename(m.bai_hoc_id || p.package_id, "eco_package")}.eco.json`;
+          downloadFile(JSON.stringify(p, null, 2), fn, "application/json;charset=utf-8");
+          showToast(`Đã tải xuống ${fn}`);
+        });
+        document.getElementById("btnEcoExportStudent")?.addEventListener("click", openStudentExportModal);
+        document.getElementById("btnEcoClearInline")?.addEventListener("click", clearEcoPackage);
+      }
+
+      function clearEcoPackage() {
+        if (!confirm("Xóa gói Eco-JSON đang lưu trong localStorage của trình duyệt này? (Hãy tải tệp .eco.json trước nếu chưa sao lưu.)")) return;
+        lsRemove(KEYS.ECO_PKG);
+        loadEco();
+        renderEcoCard();
+        showToast("Đã xóa gói dữ liệu khỏi bộ nhớ trình duyệt.");
+      }
+
+      /* ============ RENDER: CATEGORIES & APPS ============ */
+      function visibleAppsBase() {
+        return state.apps.filter(a => {
+          if (state.mode === "student") return a.audience === "student" || a.audience === "both";
+          return true;
+        });
+      }
+
+      function renderCategoryPills() {
+        const box = document.getElementById("categoryPills");
+        const base = visibleAppsBase();
+        const availableCats = CATEGORIES.filter(c =>
+          c.id === "all" || base.some(a => a.category === c.id)
+        );
+        if (!availableCats.some(c => c.id === state.category)) {
+          state.category = "all";
+        }
+        box.innerHTML = availableCats.map(c => {
+          const count = c.id === "all" ? base.length : base.filter(a => a.category === c.id).length;
+          return `<button class="pill ${state.category === c.id ? "active" : ""}" data-cat="${esc(c.id)}">${esc(c.label)} (${count})</button>`;
+        }).join("");
+
+        box.querySelectorAll(".pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.category = btn.dataset.cat;
+            renderCategoryPills();
+            renderAppsGrid();
+          });
+        });
+      }
+
+      function renderAppsGrid() {
+        const grid = document.getElementById("appsGrid");
+        const kw = state.search.trim().toLowerCase();
+        const list = visibleAppsBase()
+          .filter(a => state.category === "all" || a.category === state.category)
+          .filter(a => {
+            if (!kw) return true;
+            return [a.title, a.desc, a.url, a.tag, CAT_LABELS[a.category] || ""].join(" ").toLowerCase().includes(kw);
+          })
+          .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+
+        if (list.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              Không tìm thấy ứng dụng phù hợp.
+              ${state.mode === "teacher" ? `<div style="margin-top:8px;">Thầy có thể bấm <strong>Thêm ứng dụng</strong> ở góc trên hoặc xóa từ khóa tìm kiếm.</div>` : ""}
+            </div>
+          `;
+          return;
+        }
+
+        const openAttr = state.openNewTab ? ` target="_blank" rel="noopener noreferrer"` : "";
+        const isTeacher = state.mode === "teacher" && !state.readonly;
+
+        grid.innerHTML = list.map(a => {
+          const aud = AUDIENCE_LABELS[a.audience] || AUDIENCE_LABELS.teacher;
+          const iconSvg = ICON_SVGS[a.icon] || ICON_SVGS.grid;
+          const iconCls = ICON_BG[a.category] || "ic-teal";
+          const safeHref = sanitizeUrl(a.url);
+          const ecoLinkedBadge = (a.ecoAware && state.ecoInfo.status === "ok" && state.mode === "teacher")
+            ? `<span class="badge badge-ok" title="Đọc chung khóa eco_json_active_package_v1">Sẵn Eco-JSON</span>`
+            : "";
+
+          return `
+            <article class="app-card ${a.pinned ? "pinned" : ""}" data-id="${esc(a.id)}">
+              <div>
+                <div class="app-card-top">
+                  <div class="app-icon ${iconCls}">${iconSvg}</div>
+                  <div class="app-head-text">
+                    <h3 class="app-title" data-title-id="${esc(a.id)}" ${isTeacher ? `data-editable="true" title="Nhấp đúp để đổi tên nhanh"` : ""}>${esc(a.title)}</h3>
+                    <div class="app-badges">
+                      <span class="badge badge-muted">${esc(CAT_LABELS[a.category] || "Khác")}</span>
+                      ${isTeacher ? `<span class="badge ${aud.cls}">${esc(aud.label)}</span>` : ""}
+                      ${a.tag ? `<span class="badge badge-teal">${esc(a.tag)}</span>` : ""}
+                      ${ecoLinkedBadge}
+                    </div>
+                  </div>
+                </div>
+                <p class="app-desc" style="margin-top:10px;">${esc(a.desc || "")}</p>
+              </div>
+
+              <div>
+                ${isTeacher ? `<div class="app-path" style="margin-bottom:10px;">${esc(a.url)}</div>` : ""}
+                <div class="app-footer">
+                  <a class="btn ${state.mode === "student" ? "btn-blue" : "btn-primary"} btn-sm" href="${esc(safeHref)}"${openAttr}>
+                    Mở ứng dụng →
+                  </a>
+                  ${isTeacher ? `
+                    <div class="card-tools">
+                      <button class="btn btn-icon btn-sm" data-act="pin" data-id="${esc(a.id)}" title="${a.pinned ? "Bỏ ghim" : "Ghim lên đầu"}">
+                        ${a.pinned ? "★" : "☆"}
+                      </button>
+                      <button class="btn btn-icon btn-sm" data-act="edit" data-id="${esc(a.id)}" title="Chỉnh sửa">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                      </button>
+                      <button class="btn btn-icon btn-sm btn-danger" data-act="del" data-id="${esc(a.id)}" title="Xóa ứng dụng">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                      </button>
+                    </div>
+                  ` : ""}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        if (isTeacher) {
+          grid.querySelectorAll("[data-act]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const id = btn.dataset.id;
+              const act = btn.dataset.act;
+              if (act === "pin") {
+                const app = state.apps.find(x => x.id === id);
+                if (!app) return;
+                app.pinned = !app.pinned;
+                saveApps();
+                renderAppsGrid();
+              } else if (act === "edit") {
+                openAppModal(id);
+              } else if (act === "del") {
+                const app = state.apps.find(x => x.id === id);
+                if (!app || !confirm(`Xóa "${app.title}" khỏi danh sách Hub? (Không xóa thư mục thật trên GitHub.)`)) return;
+                state.apps = state.apps.filter(x => x.id !== id);
+                saveApps();
+                renderCategoryPills();
+                renderAppsGrid();
+                showToast(`Đã gỡ "${app.title}" khỏi Hub.`);
+              }
+            });
+          });
+
+          // Inline double-click rename
+          grid.querySelectorAll('.app-title[data-editable="true"]').forEach(el => {
+            el.addEventListener("dblclick", () => {
+              const id = el.dataset.titleId;
+              const app = state.apps.find(x => x.id === id);
+              if (!app) return;
+              const input = document.createElement("input");
+              input.type = "text";
+              input.className = "inline-edit-input";
+              input.value = app.title;
+              el.replaceWith(input);
+              input.focus();
+              input.select();
+
+              let done = false;
+              const commit = () => {
+                if (done) return;
+                done = true;
+                const val = input.value.trim();
+                if (val && val !== app.title) {
+                  app.title = val;
+                  saveApps();
+                  showToast("Đã cập nhật tên ứng dụng.");
+                }
+                renderAppsGrid();
+              };
+              input.addEventListener("blur", commit);
+              input.addEventListener("keydown", e => {
+                if (e.key === "Enter") commit();
+                if (e.key === "Escape") { done = true; renderAppsGrid(); }
+              });
+            });
+          });
+        }
+      }
+
+      /* ============ MODALS ============ */
+      function openAppModal(id = null) {
+        const isEdit = Boolean(id);
+        document.getElementById("appModalTitle").textContent = isEdit ? "Chỉnh sửa ứng dụng" : "Thêm ứng dụng mới";
+        const app = isEdit ? state.apps.find(x => x.id === id) : null;
+
+        document.getElementById("af_id").value = app ? app.id : "";
+        document.getElementById("af_title").value = app ? app.title : "";
+        document.getElementById("af_url").value = app ? app.url : "./";
+        document.getElementById("af_category").value = app ? app.category : "other";
+        document.getElementById("af_audience").value = app ? app.audience : "teacher";
+        document.getElementById("af_icon").value = app ? app.icon : "grid";
+        document.getElementById("af_tag").value = app ? (app.tag || "") : "";
+        document.getElementById("af_desc").value = app ? (app.desc || "") : "";
+        document.getElementById("af_pinned").checked = app ? Boolean(app.pinned) : false;
+        document.getElementById("af_eco_aware").checked = app ? Boolean(app.ecoAware) : false;
+
+        document.getElementById("appModal").classList.add("open");
+      }
+
+      function saveAppFromModal() {
+        const id = document.getElementById("af_id").value.trim();
+        const title = document.getElementById("af_title").value.trim();
+        const rawUrl = document.getElementById("af_url").value.trim();
+        if (!title) { showToast("Vui lòng nhập tên ứng dụng.", "err"); return; }
+        if (!rawUrl || sanitizeUrl(rawUrl) === "#") {
+          showToast("Đường dẫn chưa hợp lệ (dùng ./thu-muc/ hoặc https://...).", "err");
+          return;
+        }
+        const entry = {
+          id: id || "app_" + Date.now(),
+          title,
+          url: rawUrl,
+          category: document.getElementById("af_category").value,
+          audience: document.getElementById("af_audience").value,
+          icon: document.getElementById("af_icon").value,
+          tag: document.getElementById("af_tag").value.trim(),
+          desc: document.getElementById("af_desc").value.trim(),
+          pinned: document.getElementById("af_pinned").checked,
+          ecoAware: document.getElementById("af_eco_aware").checked
+        };
+        if (id) {
+          const idx = state.apps.findIndex(x => x.id === id);
+          if (idx !== -1) state.apps[idx] = entry;
+          showToast(`Đã lưu thay đổi cho "${title}".`);
+        } else {
+          state.apps.push(entry);
+          showToast(`Đã thêm "${title}".`);
+        }
+        saveApps();
+        document.getElementById("appModal").classList.remove("open");
+        renderCategoryPills();
+        renderAppsGrid();
+      }
+
+      function openStudentExportModal() {
+        if (state.ecoInfo.status !== "ok" && state.ecoInfo.status !== "warn") {
+          showToast("Chưa có gói Eco-JSON hợp lệ để xuất.", "err");
+          return;
+        }
+        refreshStudentExportPreview();
+        document.getElementById("studentExportModal").classList.add("open");
+      }
+
+      function refreshStudentExportPreview() {
+        const opts = {
+          includeEssayPrompts: document.getElementById("optStuEssay").checked,
+          stripAnswerKeys: document.getElementById("optStuStripKeys").checked,
+          stripExplanation: document.getElementById("optStuStripExp").checked
+        };
+        const stu = toStudentPackage(state.ecoInfo.pkg, opts);
+        const json = JSON.stringify(stu, null, 2);
+        document.getElementById("studentExportPreview").value = json;
+        document.getElementById("studentExportStats").innerHTML = `
+          <span class="badge badge-teal">${stu.questions.length} / ${state.ecoInfo.stats.total} câu</span>
+          <span class="badge badge-muted">Dung lượng: ${formatBytes(json.length)}</span>
+          <span class="badge ${opts.stripAnswerKeys ? "badge-ok" : "badge-warn"}">
+            ${opts.stripAnswerKeys ? "Đã ẩn đáp án" : "Giữ đáp án cho tự chấm offline"}
+          </span>
+        `;
+      }
+
+      function openSettingsModal() {
+        document.getElementById("set_api_key").value = lsGet(KEYS.API_KEY) || "";
+        document.getElementById("set_api_key").type = "password";
+        document.getElementById("btnToggleApiVis").textContent = "Hiện";
+        document.getElementById("set_api_model").value = lsGet(KEYS.API_MODEL) || "";
+        document.getElementById("set_open_new_tab").checked = state.openNewTab;
+        document.getElementById("set_pin").value = lsGet(KEYS.PIN) || "";
+        document.getElementById("settingsModal").classList.add("open");
+      }
+
+      function exportStaticStudentHub() {
+        const docClone = document.documentElement.cloneNode(true);
+        docClone.setAttribute("data-theme", "light");
+        const bodyClone = docClone.querySelector("body");
+        if (bodyClone) {
+          bodyClone.setAttribute("data-mode", "student");
+          bodyClone.setAttribute("data-readonly", "true");
+        }
+        // Bake only student-visible apps safely
+        const stuApps = state.apps.filter(a => a.audience === "student" || a.audience === "both");
+        const appsEl = docClone.querySelector("#eco-baked-apps");
+        if (appsEl) appsEl.textContent = JSON.stringify(stuApps).replace(/</g, "\\u003c");
+        const cfgEl = docClone.querySelector("#eco-baked-config");
+        if (cfgEl) cfgEl.textContent = JSON.stringify({ defaultMode: "student", readonly: true });
+
+        // Ensure zero secrets / open modal states exist in snapshot
+        ["#set_api_key", "#set_pin", "#pinUnlockInput", "#studentExportPreview"].forEach(sel => {
+          const n = docClone.querySelector(sel);
+          if (n) { n.setAttribute("value", ""); n.textContent = ""; }
+        });
+        docClone.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+
+        const html = "<!DOCTYPE html>\n" + docClone.outerHTML;
+        downloadFile(html, "hub-hoc-sinh.html", "text/html;charset=utf-8");
+        showToast("Đã xuất tệp cổng học sinh hub-hoc-sinh.html (không chứa API Key).");
+      }
+
+      function importEcoFile(text, name) {
+        try {
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            throw new Error("Tệp JSON phải là một đối tượng bắt đầu bằng '{'.");
+          }
+          if (!lsSet(KEYS.ECO_PKG, JSON.stringify(parsed))) {
+            throw new Error("Bộ nhớ trình duyệt đã đầy (thường do ảnh base64 lớn).");
+          }
+          loadEco();
+          renderEcoCard();
+          renderAppsGrid();
+          showToast(`Đã nạp ${name} vào bộ nhớ chung (${state.ecoInfo.stats?.total || 0} câu hỏi).`);
+        } catch (e) {
+          showToast("Không nhập được tệp Eco-JSON: " + e.message, "err");
+        }
+      }
+
+      /* ============ EVENTS ============ */
+      function bindEvents() {
+        // Theme
+        const savedTheme = lsGet(KEYS.THEME);
+        if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("btnTheme").addEventListener("click", () => {
+          const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          lsSet(KEYS.THEME, next);
+        });
+
+        // Mode switcher
+        document.getElementById("btnModeStudent").addEventListener("click", () => {
+          applyMode("student");
+          showToast("Đã chuyển sang chế độ Học sinh.");
+        });
+        document.getElementById("btnModeTeacher").addEventListener("click", () => {
+          if (state.mode === "teacher") return;
+          const pin = lsGet(KEYS.PIN) || "";
+          if (pin) {
+            document.getElementById("pinUnlockInput").value = "";
+            document.getElementById("pinUnlockErr").classList.add("hidden");
+            document.getElementById("pinModal").classList.add("open");
+            document.getElementById("pinUnlockInput").focus();
+          } else {
+            applyMode("teacher");
+            showToast("Đã chuyển về chế độ Giáo viên.");
+          }
+        });
+
+        // PIN modal
+        document.getElementById("btnClosePinModal").addEventListener("click", () => document.getElementById("pinModal").classList.remove("open"));
+        const tryUnlock = () => {
+          const pin = lsGet(KEYS.PIN) || "";
+          const typed = document.getElementById("pinUnlockInput").value;
+          if (typed === pin) {
+            document.getElementById("pinModal").classList.remove("open");
+            applyMode("teacher");
+            showToast("Đã mở khóa chế độ Giáo viên.");
+          } else {
+            document.getElementById("pinUnlockErr").classList.remove("hidden");
+          }
+        };
+        document.getElementById("btnConfirmPinUnlock").addEventListener("click", tryUnlock);
+        document.getElementById("pinUnlockInput").addEventListener("keydown", e => {
+          if (e.key === "Enter") tryUnlock();
+        });
+
+        // Search
+        document.getElementById("searchInput").addEventListener("input", e => {
+          state.search = e.target.value;
+          renderAppsGrid();
+        });
+
+        // Header teacher actions
+        document.getElementById("btnAddApp").addEventListener("click", () => openAppModal(null));
+        document.getElementById("btnCopyStudentUrl").addEventListener("click", () => {
+          const stuUrl = new URL("?mode=student", window.location.href).href;
+          navigator.clipboard?.writeText(stuUrl)
+            .then(() => showToast("Đã chép link chế độ Học sinh!"))
+            .catch(() => prompt("Sao chép đường dẫn chế độ Học sinh:", stuUrl));
+        });
+        document.getElementById("btnOpenSettings").addEventListener("click", openSettingsModal);
+
+        // App modal
+        document.getElementById("btnCloseAppModal").addEventListener("click", () => document.getElementById("appModal").classList.remove("open"));
+        document.getElementById("btnCancelAppModal").addEventListener("click", () => document.getElementById("appModal").classList.remove("open"));
+        document.getElementById("btnSaveAppModal").addEventListener("click", saveAppFromModal);
+
+        // Settings modal
+        document.getElementById("btnCloseSettings").addEventListener("click", () => document.getElementById("settingsModal").classList.remove("open"));
+        document.getElementById("btnDoneSettings").addEventListener("click", () => document.getElementById("settingsModal").classList.remove("open"));
+        document.getElementById("btnToggleApiVis").addEventListener("click", () => {
+          const inp = document.getElementById("set_api_key");
+          const show = inp.type === "password";
+          inp.type = show ? "text" : "password";
+          document.getElementById("btnToggleApiVis").textContent = show ? "Ẩn" : "Hiện";
+        });
+        document.getElementById("btnSaveApi").addEventListener("click", () => {
+          const k = document.getElementById("set_api_key").value.trim();
+          const m = document.getElementById("set_api_model").value.trim();
+          if (k) lsSet(KEYS.API_KEY, k); else lsRemove(KEYS.API_KEY);
+          if (m) lsSet(KEYS.API_MODEL, m); else lsRemove(KEYS.API_MODEL);
+          updateApiBadge();
+          showToast(k ? "Đã lưu Gemini API Key dùng chung trên trình duyệt." : "Đã để trống API Key.");
+        });
+        document.getElementById("btnClearApi").addEventListener("click", () => {
+          lsRemove(KEYS.API_KEY);
+          lsRemove(KEYS.API_MODEL);
+          document.getElementById("set_api_key").value = "";
+          document.getElementById("set_api_model").value = "";
+          updateApiBadge();
+          showToast("Đã xóa API Key khỏi trình duyệt.");
+        });
+        document.getElementById("set_open_new_tab").addEventListener("change", e => {
+          state.openNewTab = e.target.checked;
+          lsSet(KEYS.NEW_TAB, e.target.checked ? "1" : "0");
+          renderEcoCard();
+          renderAppsGrid();
+        });
+        document.getElementById("btnSavePin").addEventListener("click", () => {
+          const p = document.getElementById("set_pin").value.trim();
+          if (!p) { lsRemove(KEYS.PIN); showToast("Đã bỏ khóa PIN."); return; }
+          if (p.length < 4 || p.length > 8) { showToast("Mã PIN nên dài từ 4 đến 8 ký tự.", "err"); return; }
+          lsSet(KEYS.PIN, p);
+          showToast("Đã lưu mã PIN quay lại chế độ Giáo viên.");
+        });
+        document.getElementById("btnClearPin").addEventListener("click", () => {
+          lsRemove(KEYS.PIN);
+          document.getElementById("set_pin").value = "";
+          showToast("Đã bỏ khóa PIN.");
+        });
+
+        // Catalog backup/restore & static export
+        document.getElementById("btnExportCatalogJson").addEventListener("click", () => {
+          downloadFile(JSON.stringify(state.apps, null, 2), "eco-hub-apps.json", "application/json;charset=utf-8");
+          showToast("Đã tải danh sách ứng dụng eco-hub-apps.json.");
+        });
+        document.getElementById("btnImportCatalogJson").addEventListener("click", () => document.getElementById("catalogFileInput").click());
+        document.getElementById("catalogFileInput").addEventListener("change", e => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const arr = JSON.parse(r.result);
+              if (!Array.isArray(arr)) throw new Error("Cần là mảng JSON danh sách ứng dụng.");
+              state.apps = arr;
+              saveApps();
+              renderCategoryPills();
+              renderAppsGrid();
+              showToast(`Đã nạp ${arr.length} ứng dụng vào Hub.`);
+            } catch (err) {
+              showToast("Lỗi nạp danh sách: " + err.message, "err");
+            }
+          };
+          r.readAsText(f, "utf-8");
+          e.target.value = "";
+        });
+        document.getElementById("btnExportStaticStudent").addEventListener("click", exportStaticStudentHub);
+        document.getElementById("btnResetApps").addEventListener("click", () => {
+          if (!confirm("Khôi phục lại 4 ứng dụng lõi mặc định của kho tổng?")) return;
+          state.apps = getDefaultApps();
+          saveApps();
+          renderCategoryPills();
+          renderAppsGrid();
+          showToast("Đã khôi phục 4 ứng dụng mặc định.");
+        });
+
+        // Eco-JSON file import & drag-drop (Teacher mode only)
+        document.getElementById("ecoFileInput").addEventListener("change", e => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => importEcoFile(r.result, f.name);
+          r.readAsText(f, "utf-8");
+          e.target.value = "";
+        });
+
+        let dragCount = 0;
+        window.addEventListener("dragenter", e => {
+          if (state.mode !== "teacher" || state.readonly) return;
+          e.preventDefault();
+          dragCount++;
+          document.getElementById("dropOverlay").classList.add("show");
+        });
+        window.addEventListener("dragover", e => {
+          if (state.mode !== "teacher" || state.readonly) return;
+          e.preventDefault();
+        });
+        window.addEventListener("dragleave", () => {
+          dragCount = Math.max(0, dragCount - 1);
+          if (dragCount === 0) document.getElementById("dropOverlay").classList.remove("show");
+        });
+        window.addEventListener("drop", e => {
+          dragCount = 0;
+          document.getElementById("dropOverlay").classList.remove("show");
+          if (state.mode !== "teacher" || state.readonly) return;
+          e.preventDefault();
+          const f = e.dataTransfer?.files?.[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => importEcoFile(r.result, f.name);
+          r.readAsText(f, "utf-8");
+        });
+
+        // Student export modal
+        document.getElementById("btnCloseStudentExport").addEventListener("click", () => document.getElementById("studentExportModal").classList.remove("open"));
+        ["optStuEssay", "optStuStripKeys", "optStuStripExp"].forEach(id => {
+          document.getElementById(id).addEventListener("change", refreshStudentExportPreview);
+        });
+        document.getElementById("btnCopyStudentExport").addEventListener("click", () => {
+          const val = document.getElementById("studentExportPreview").value;
+          navigator.clipboard?.writeText(val).then(() => showToast("Đã sao chép JSON gói học sinh.")).catch(() => showToast("Hãy chọn và nhấn Ctrl+C.", "err"));
+        });
+        document.getElementById("btnDownloadStudentExport").addEventListener("click", () => {
+          const opts = {
+            includeEssayPrompts: document.getElementById("optStuEssay").checked,
+            stripAnswerKeys: document.getElementById("optStuStripKeys").checked,
+            stripExplanation: document.getElementById("optStuStripExp").checked
+          };
+          const p = state.ecoInfo.pkg;
+          const fn = `${safeFilename(p.meta?.bai_hoc_id || p.package_id, "eco_package")}.student.json`;
+          downloadFile(JSON.stringify(toStudentPackage(p, opts), null, 2), fn, "application/json;charset=utf-8");
+          showToast(`Đã tải xuống ${fn}`);
+          document.getElementById("studentExportModal").classList.remove("open");
+        });
+
+        // Live sync across browser tabs on same origin
+        window.addEventListener("storage", e => {
+          if (e.key === KEYS.ECO_PKG || e.key === null) {
+            loadEco();
+            renderEcoCard();
+            renderAppsGrid();
+          }
+          if (e.key === KEYS.API_KEY) updateApiBadge();
+          if (e.key === KEYS.APPS && !state.readonly) {
+            loadApps();
+            renderCategoryPills();
+            renderAppsGrid();
+          }
+        });
+      }
+
+      /* ============ INIT ============ */
+      function init() {
+        if (window.location.protocol === "file:") {
+          document.getElementById("fileProtocolNotice").classList.remove("hidden");
+        }
+        const newTabSaved = lsGet(KEYS.NEW_TAB);
+        if (newTabSaved === "0") state.openNewTab = false;
+
+        loadApps();
+        loadEco();
+        updateApiBadge();
+        bindEvents();
+
+        const params = new URLSearchParams(window.location.search);
+        const urlMode = params.get("mode");
+        let startMode = bakedConfig.defaultMode || lsGet(KEYS.MODE) || "teacher";
+        if (!state.readonly && (urlMode === "student" || urlMode === "teacher")) {
+          startMode = urlMode;
+        }
+        applyMode(startMode, false);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
