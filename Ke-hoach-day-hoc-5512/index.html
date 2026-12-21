@@ -1,1 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trợ Lý Giảng Dạy AI - 5512</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh; display: flex; justify-content: center; align-items: center;
+      color: #1e293b;
+    }
+    .app-card {
+      background: #ffffff; width: 100%; max-width: 580px;
+      border-radius: 16px; padding: 30px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    .header { text-align: center; margin-bottom: 22px; }
+    .badge {
+      display: inline-block; background: #e0f2fe; color: #0284c7;
+      font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0; font-size: 22px; color: #0f172a; }
+    p.sub { margin: 6px 0 0; font-size: 14px; color: #64748b; }
 
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input, textarea, select {
+      width: 100%; padding: 11px 14px; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; font-size: 14px; transition: border 0.2s;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 88px; line-height: 1.5; }
+    input:focus, textarea:focus { outline: none; border-color: #0284c7; }
+
+    .quick-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag-btn {
+      width: auto; margin: 0; padding: 5px 10px; font-size: 12px; font-weight: 600;
+      background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 6px;
+      cursor: pointer;
+    }
+    .tag-btn:hover { background: #e0f2fe; color: #0284c7; border-color: #7dd3fc; }
+
+    .row-2 { display: flex; gap: 12px; }
+    @media (max-width: 520px) { .row-2 { flex-direction: column; gap: 0; } }
+
+    button#submitBtn {
+      width: 100%; padding: 14px; border: none; border-radius: 10px;
+      background: #0284c7; color: #ffffff; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: background 0.2s; margin-top: 6px;
+    }
+    button#submitBtn:hover { background: #0369a1; }
+    button#submitBtn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .progress-box {
+      display: none; margin-top: 20px; padding: 16px;
+      background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;
+    }
+    .step-status {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 600; color: #0f172a;
+    }
+    .spinner {
+      width: 20px; height: 20px; border: 3px solid #cbd5e1;
+      border-top-color: #0284c7; border-radius: 50%;
+      animation: spin 0.8s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result-box { display: none; margin-top: 16px; }
+    .link-item {
+      display: none; align-items: center; justify-content: space-between;
+      padding: 12px 16px; margin-bottom: 10px; border-radius: 10px;
+      text-decoration: none; font-weight: 600; font-size: 14px;
+      border: 1px solid #e2e8f0; transition: transform 0.15s;
+    }
+    .link-item.show { display: flex; }
+    .link-item:hover { transform: translateY(-2px); }
+    .folder { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .doc { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .form { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .slide { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+    .error-msg {
+      display: none; margin-top: 14px; padding: 12px; border-radius: 8px;
+      background: #fef2f2; color: #b91c1c; font-size: 13px; border: 1px solid #fecaca;
+    }
+    .resume-btn {
+      display: none; margin-top: 10px; width: 100%; padding: 9px;
+      background: #dc2626; color: #fff; border: none; border-radius: 8px;
+      font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-card">
+    <div class="header">
+      <span class="badge">AI AUTOMATION STUDIO</span>
+      <h1>Trợ Lý Soạn Học Liệu 5512</h1>
+      <p class="sub">Tự động hóa Giáo án • Bài trình chiếu • Đề trắc nghiệm</p>
+    </div>
+
+    <form id="lessonForm" onsubmit="startPipeline(event)">
+      <div class="form-group">
+        <label>Tên bài học *</label>
+        <input type="text" id="lessonTitle" placeholder="VD: Bài 5: Tìm hiểu phần mềm mô phỏng" required>
+      </div>
+
+      <div class="form-group">
+        <label>Môn học, Khối lớp & Bộ sách *</label>
+        <input type="text" id="subjectGrade" placeholder="VD: Tin học 9 - Kết nối tri thức" required>
+      </div>
+
+      <div class="form-group">
+        <label>Nội dung SGK & Ghi chú ý đồ dạy học (Tùy chọn)</label>
+        <textarea id="lessonContext" placeholder="Dán tóm tắt nội dung SGK hoặc ghi chú tổ chức lớp học..."></textarea>
+        <div class="quick-tags">
+          <button type="button" class="tag-btn" onclick="addTag('Tổ chức tiết dạy thực hành trên phòng máy.')">+ Thực hành phòng máy</button>
+          <button type="button" class="tag-btn" onclick="addTag('Tổ chức thảo luận nhóm theo phiếu học tập.')">+ Thảo luận nhóm</button>
+          <button type="button" class="tag-btn" onclick="addTag('Lồng ghép trò chơi khởi động và củng cố.')">+ Trò chơi hóa</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group" style="flex: 1;">
+          <label>Số câu trắc nghiệm</label>
+          <input type="number" id="numQuestions" value="10" min="3" max="30" required>
+        </div>
+        <div class="form-group" style="flex: 2;">
+          <label>Link Google Slides mẫu (Tùy chọn)</label>
+          <input type="text" id="templateUrl" placeholder="Dán link file Google Slides mẫu...">
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn">🚀 Tạo Trọn Bộ Học Liệu</button>
+    </form>
+
+    <div class="progress-box" id="progressBox">
+      <div class="step-status">
+        <div class="spinner" id="stepSpinner"></div>
+        <span id="stepText">Đang khởi động quy trình...</span>
+      </div>
+    </div>
+
+    <div class="error-msg" id="errorBox">
+      <div id="errorText"></div>
+      <button type="button" id="resumeBtn" class="resume-btn" onclick="resumePipeline()">
+        🔄 Tiếp tục từ bước bị lỗi
+      </button>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <a id="folderLink" href="#" target="_blank" class="link-item folder">
+        <span>📁 Mở Thư mục chứa trọn bộ trên Google Drive</span>
+        <span>↗</span>
+      </a>
+      <a id="docLink" href="#" target="_blank" class="link-item doc">
+        <span>📄 1. Kế hoạch bài dạy 5512 (Google Docs)</span>
+        <span>↗</span>
+      </a>
+      <a id="formLink" href="#" target="_blank" class="link-item form">
+        <span>📝 2. Đề kiểm tra trắc nghiệm (Google Forms)</span>
+        <span>↗</span>
+      </a>
+      <a id="slideLink" href="#" target="_blank" class="link-item slide">
+        <span>📊 3. Bài trình chiếu (Google Slides)</span>
+        <span>↗</span>
+      </a>
+    </div>
+
+    <div style="margin-top: 26px; padding-top: 18px; border-top: 1.5px dashed #cbd5e1;">
+      <div style="font-size: 13.5px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">💬 Góp ý cải tiến ứng dụng</div>
+      <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+        <input type="text" id="fbSender" placeholder="Tên của bạn (tùy chọn)" style="flex: 1; padding: 8px 12px; font-size: 13px;">
+        <select id="fbRating" style="flex: 1; padding: 8px 12px; font-size: 13px; background: #fff;">
+          <option value="5⭐ Rất hữu ích">5⭐ Rất hữu ích</option>
+          <option value="4⭐ Tốt, cần chỉnh nhẹ">4⭐ Tốt, cần chỉnh nhẹ</option>
+          <option value="3⭐ Bình thường">3⭐ Bình thường</option>
+        </select>
+      </div>
+      <textarea id="fbComment" placeholder="Nhập góp ý của bạn..." style="min-height: 60px; font-size: 13px; margin-bottom: 8px;"></textarea>
+      <button type="button" id="fbBtn" onclick="sendFeedback()" style="width: 100%; background: #334155; color: #fff; border: none; border-radius: 8px; padding: 9px; font-size: 13px; font-weight: 600; cursor: pointer;">
+        Gửi góp ý cho tác giả
+      </button>
+      <div id="fbStatus" style="display: none; font-size: 12.5px; color: #059669; font-weight: 600; margin-top: 6px; text-align: center;">
+        ✅ Cảm ơn bạn! Góp ý đã được ghi nhận.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DÁN ĐƯỜNG LINK /exec CỦA GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY
+    const GAS_WEB_APP_URL = https://script.google.com/macros/s/AKfycbyICA-_u_L7rwaiMqYoDA4WTGcbSWo3Q8yn6EDvAVpkXFGzfh0eZVssjZfHozf9Yss/exec;
+
+    let savedPayload = null;
+    let savedDocRes = null;
+    let savedFormRes = null;
+    let savedSlidesList = null;
+    let failedStep = 0;
+
+    // Hàm gọi Backend GAS an toàn qua CORS (dùng text/plain để tránh lỗi preflight OPTIONS)
+    async function callBackend(action, extraData = {}) {
+      if (!GAS_WEB_APP_URL || !GAS_WEB_APP_URL.startsWith("https://script.google.com/")) {
+        throw new Error("Bạn chưa dán đường link /exec của Google Apps Script vào biến GAS_WEB_APP_URL trong file index.html.");
+      }
+
+      const response = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        redirect: "follow",
+        body: JSON.stringify({ action, ...extraData })
+      });
+
+      const rawText = await response.text();
+      let json;
+      try {
+        json = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error("Máy chủ Google không trả về JSON hợp lệ. Kiểm tra lại mục 'Người có quyền truy cập' đã chọn 'Bất kỳ ai (Anyone)' và xuất bản phiên bản mới chưa.");
+      }
+
+      if (!json.ok) {
+        throw new Error(json.error || "Lỗi không xác định từ máy chủ Google Apps Script.");
+      }
+      return json.data;
+    }
+
+    function addTag(text) {
+      const box = document.getElementById('lessonContext');
+      box.value = box.value ? box.value.trim() + "\n- " + text : "- " + text;
+      box.focus();
+    }
+
+    function showError(msg, stepNum) {
+      failedStep = stepNum;
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('submitBtn').innerText = "🚀 Tạo Mới Từ Đầu";
+      document.getElementById('progressBox').style.display = "none";
+
+      document.getElementById('errorText').innerText = "⚠️ " + msg;
+      const resumeBtn = document.getElementById('resumeBtn');
+      if (stepNum > 1) {
+        resumeBtn.innerText = `🔄 Tiếp tục từ Bước ${stepNum}/4 (Giữ nguyên file đã tạo)`;
+        resumeBtn.style.display = "block";
+      } else {
+        resumeBtn.style.display = "none";
+      }
+      document.getElementById('errorBox').style.display = "block";
+    }
+
+    function setRunningUI(statusText) {
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('submitBtn').innerText = "Đang xử lý...";
+      document.getElementById('progressBox').style.display = "block";
+      document.getElementById('stepSpinner').style.display = "block";
+      document.getElementById('errorBox').style.display = "none";
+      document.getElementById('resultBox').style.display = "block";
+      document.getElementById('stepText').innerText = statusText;
+    }
+
+    function startPipeline(e) {
+      e.preventDefault();
+      savedDocRes = null;
+      savedFormRes = null;
+      savedSlidesList = null;
+      failedStep = 0;
+
+      ['folderLink', 'docLink', 'formLink', 'slideLink'].forEach(id => {
+        document.getElementById(id).classList.remove('show');
+      });
+
+      savedPayload = {
+        lessonTitle: document.getElementById('lessonTitle').value.trim(),
+        subjectGrade: document.getElementById('subjectGrade').value.trim(),
+        lessonContext: document.getElementById('lessonContext').value.trim(),
+        numQuestions: document.getElementById('numQuestions').value,
+        templateUrl: document.getElementById('templateUrl').value.trim()
+      };
+
+      runStep1();
+    }
+
+    function resumePipeline() {
+      if (!savedPayload) return;
+      if (failedStep === 2 && savedDocRes) runStep2();
+      else if (failedStep === 3 && savedDocRes && savedFormRes) runStep3();
+      else if (failedStep === 4 && savedDocRes && savedFormRes && savedSlidesList) runStep4();
+      else runStep1();
+    }
+
+    async function runStep1() {
+      setRunningUI("Bước 1/4: Đang soạn Kế hoạch bài dạy 5512 (Docs)...");
+      try {
+        const docRes = await callBackend("step1", { payload: savedPayload });
+        savedDocRes = docRes;
+        const docEl = document.getElementById('docLink');
+        docEl.href = docRes.docUrl;
+        docEl.classList.add('show');
+        setTimeout(runStep2, 1000);
+      } catch (err) {
+        showError("Lỗi ở Bước 1 (Tạo Giáo án): " + err.message, 1);
+      }
+    }
+
+    async function runStep2() {
+      setRunningUI("Bước 2/4: Đã xong Giáo án! Đang tạo Đề trắc nghiệm (Forms)...");
+      try {
+        const formRes = await callBackend("step2", { payload: savedPayload });
+        savedFormRes = formRes;
+        const formEl = document.getElementById('formLink');
+        formEl.href = formRes.formUrl;
+        formEl.classList.add('show');
+        setTimeout(runStep3, 1000);
+      } catch (err) {
+        showError("Lỗi ở Bước 2 (Tạo Đề thi): " + err.message, 2);
+      }
+    }
+
+    async function runStep3() {
+      setRunningUI("Bước 3/4: Đã xong Đề thi! AI đang biên soạn kịch bản Slide...");
+      try {
+        const slideJsonRes = await callBackend("step3", { payload: savedPayload });
+        savedSlidesList = slideJsonRes.slides;
+        setTimeout(runStep4, 500);
+      } catch (err) {
+        showError("Lỗi ở Bước 3 (Viết kịch bản Slide): " + err.message, 3);
+      }
+    }
+
+    async function runStep4() {
+      setRunningUI("Bước 4/4: Đang dựng file Google Slides & Gom thư mục Drive...");
+      try {
+        const finalRes = await callBackend("step4", {
+          payload: savedPayload,
+          docId: savedDocRes.docId,
+          docUrl: savedDocRes.docUrl,
+          formId: savedFormRes.formId,
+          formUrl: savedFormRes.formUrl,
+          previewQuizzes: savedFormRes.previewQuizzes,
+          slidesList: savedSlidesList
+        });
+
+        const slideEl = document.getElementById('slideLink');
+        slideEl.href = finalRes.slideUrl;
+        slideEl.classList.add('show');
+
+        const folderEl = document.getElementById('folderLink');
+        folderEl.href = finalRes.folderUrl;
+        folderEl.classList.add('show');
+
+        document.getElementById('stepSpinner').style.display = "none";
+        document.getElementById('stepText').innerText = "🎉 Hoàn tất 4/4 bước! Tất cả file đã nằm gọn trong Google Drive.";
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('submitBtn').innerText = "🚀 Tạo Trọn Bộ Học Liệu";
+      } catch (err) {
+        showError("Lỗi ở Bước 4 (Dựng file Slide): " + err.message, 4);
+      }
+    }
+
+    async function sendFeedback() {
+      const comment = document.getElementById('fbComment').value.trim();
+      if (!comment) { alert("Vui lòng nhập nội dung góp ý!"); return; }
+      const btn = document.getElementById('fbBtn');
+      btn.disabled = true;
+      btn.innerText = "Đang gửi...";
+
+      try {
+        await callBackend("feedback", {
+          feedback: {
+            sender: document.getElementById('fbSender').value.trim(),
+            rating: document.getElementById('fbRating').value,
+            comment: comment
+          }
+        });
+        document.getElementById('fbComment').value = "";
+        document.getElementById('fbStatus').style.display = "block";
+        setTimeout(() => { document.getElementById('fbStatus').style.display = "none"; }, 4000);
+      } catch (err) {
+        alert("Không gửi được góp ý: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Gửi góp ý cho tác giả";
+      }
+    }
+  </script>
+</body>
+</html>
